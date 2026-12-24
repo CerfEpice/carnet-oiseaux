@@ -1,4 +1,4 @@
-// Tout le dessin : portraits, icônes, fiches, rouge-gorge en volume
+// Tout le dessin : portraits, icônes, fiches, oiseau qui tourne
 const BASE = [
   '....................',
   '..........ooooo.....',
@@ -46,7 +46,7 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=11`;
+  img.src = `birds/${file}.png?v=12`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
@@ -125,50 +125,32 @@ export const FICHES = {
 
 export const LOOKS = {"Erithacus rubecula": "Rond, face et poitrine orange.", "Turdus merula": "Mâle noir au bec orange, femelle brune.", "Parus major": "Tête noire, joues blanches, ventre jaune barré de noir.", "Cyanistes caeruleus": "Calotte bleue, ventre jaune.", "Passer domesticus": "Brun et trapu ; le mâle a une bavette noire.", "Fringilla coelebs": "Mâle à poitrine rosée et calotte bleu-gris.", "Columba palumbus": "Gros pigeon gris avec une tache blanche au cou.", "Streptopelia decaocto": "Beige clair, fin collier noir.", "Corvus corone": "Entièrement noire, bec épais.", "Pica pica": "Noire et blanche, longue queue à reflets.", "Garrulus glandarius": "Brun rosé, aile à miroir bleu.", "Sturnus vulgaris": "Noir à reflets, piqueté en hiver.", "Dendrocopos major": "Noir et blanc, bas-ventre rouge.", "Picus viridis": "Vert, calotte rouge, croupion jaune.", "Nannus troglodytes": "Minuscule boule brune, queue dressée.", "Sylvia atricapilla": "Grise ; calotte noire (mâle) ou rousse (femelle).", "Chloris chloris": "Vert olive, barre jaune sur l'aile.", "Carduelis carduelis": "Face rouge, large bande jaune sur l'aile.", "Phylloscopus collybita": "Petit, brun olive, sans cesse en mouvement.", "Hirundo rustica": "Dos bleu nuit, gorge rousse, queue fourchue."};
 
-// Modèle 3D : des cubes reconstruits d'après le profil, la face et le dos (birds/3d/*.json)
-export function model3d(latin) {
-  const canvas = document.createElement('canvas'); canvas.width = 360; canvas.height = 320; canvas.className = 'volume';
-  const g = canvas.getContext('2d');
-  const NORMALS = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
-  let faces = [], scale = 7, yaw = -0.6, drag = null, touched = false, spin;
-  const tilt = 0.28;
+// L'oiseau qui tourne : 5 dessins (face, 3/4, profil, 3/4 dos, dos), les 3 autres angles en miroir
+export function turnBird(latin) {
+  const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 320; canvas.className = 'volume';
+  const g = canvas.getContext('2d'), sheet = new Image();
+  let angle = 1, last = null, moved = 0, touched = false, spin;
   function paint() {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
-    const turn = ([x, y, z]) => { const X = x*cy + z*sy, Z = -x*sy + z*cy; return [X, y*ct - Z*st, y*st + Z*ct]; };
-    const normals = NORMALS.map(turn);
-    g.clearRect(0, 0, 360, 320);
-    const seen = [];
-    for (const f of faces) {
-      if (normals[f.d][2] <= 0.01) continue;
-      seen.push([f, turn(f.mid)[2]]);
-    }
-    seen.sort((a, b) => a[1] - b[1]);
-    const shade = normals.map(n => 0.86 + 0.14 * Math.max(0, n[0]*-0.3 + n[1]*0.7 + n[2]*0.65));
-    for (const [f] of seen) {
-      g.fillStyle = g.strokeStyle = f.col[f.d] ||= `rgb(${f.rgb.map(c => Math.min(255, c * shade[f.d]) | 0).join()})`;
-      g.beginPath();
-      f.pts.forEach((p, i) => { const q = turn(p); g[i ? 'lineTo' : 'moveTo'](180 + q[0]*scale, 160 - q[1]*scale); });
-      g.closePath(); g.fill(); g.stroke();
-    }
+    const i = ((angle % 8) + 8) % 8, mirror = i > 4;
+    g.clearRect(0, 0, 480, 320);
+    g.save();
+    if (mirror) { g.translate(480, 0); g.scale(-1, 1); }
+    g.drawImage(sheet, (mirror ? 8 - i : i) * 480, 0, 480, 320, 0, 0, 480, 320);
+    g.restore();
+    canvas.dataset.angle = i;
   }
-  // l'éclairage dépend de l'angle : on oublie les couleurs calculées à chaque rotation
-  const rotate = by => { yaw += by; for (const f of faces) f.col.length = 0; paint(); };
-  fetch(`birds/3d/${latin.toLowerCase().replace(' ', '-')}.json?v=11`).then(r => r.json()).then(m => {
-    const colors = m.p.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
-    for (let k = 0; k < m.f.length; k += 5) {
-      const [x, y, z, d, c] = m.f.slice(k, k + 5), n = NORMALS[d];
-      const at = [x + .5 - m.w/2, m.h/2 - y - .5, z + .5 - m.d/2], mid = at.map((v, i) => v + n[i]/2);
-      const [u, v] = [0, 1, 2].filter(i => !n[i]);
-      const pts = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a, b]) => { const p = [...mid]; p[u] += a/2; p[v] += b/2; return p; });
-      faces.push({ d, mid, pts, rgb: colors[c], col: [] });
-    }
-    scale = Math.min(350 / Math.hypot(m.w, m.d), 300 / (m.h + Math.hypot(m.w, m.d) * .28));
-    paint();
-    spin = setInterval(() => { if (!touched && canvas.isConnected) rotate(0.09); }, 90);
-  }).catch(() => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Modèle 3D indisponible.' })));
-  canvas.onpointerdown = e => { drag = e.clientX; touched = true; canvas.setPointerCapture(e.pointerId); };
-  canvas.onpointermove = e => { if (drag != null) { rotate((e.clientX - drag) * 0.02); drag = e.clientX; } };
-  canvas.onpointerup = canvas.onpointercancel = () => drag = null;
+  sheet.onload = () => { paint(); spin = setInterval(() => { if (!touched && canvas.isConnected) { angle++; paint(); } }, 600); };
+  sheet.onerror = () => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Image indisponible.' }));
+  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=12`;
+  canvas.onpointerdown = e => { last = e.clientX; moved = 0; touched = true; canvas.setPointerCapture(e.pointerId); };
+  // un cran tous les 30 points de glissement
+  canvas.onpointermove = e => {
+    if (last == null) return;
+    moved += e.clientX - last; last = e.clientX;
+    const steps = Math.trunc(moved / 30);
+    if (steps) { angle += steps; moved -= steps * 30; paint(); }
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => last = null;
   canvas.stop = () => clearInterval(spin);
   return canvas;
 }

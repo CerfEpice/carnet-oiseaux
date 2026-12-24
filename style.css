@@ -58,7 +58,7 @@ nav button:nth-child(3){background:#2f6f8f}
 .window .name{font-size:26px}
 .window .bird{width:140px;height:112px}
 .window a{color:var(--link)}
-.volume{width:216px;height:192px;align-self:center;touch-action:none}
+.volume{width:264px;height:176px;align-self:center;touch-action:none}
 .green{background:#4f7a3a}.brown{background:#7a6654}.plum{background:#8a2f5a}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 button.cell{font:16px/1.3 Px,monospace;color:var(--ink);background:var(--card);box-shadow:3px 3px 0 #3b2a1e;padding:8px}

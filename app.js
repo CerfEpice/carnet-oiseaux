@@ -1,9 +1,9 @@
-import { drawBird, icon, model3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=11';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=11';
-import { handwrite, finishWriting } from './write.js?v=11';
-import { createAlbum } from './album.js?v=11';
+import { drawBird, icon, turnBird, PORTRAITS, FICHES, LOOKS } from './art.js?v=12';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=12';
+import { handwrite, finishWriting } from './write.js?v=12';
+import { createAlbum } from './album.js?v=12';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=11';
+const TEST_SOUND = 'test.mp3?v=12';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
@@ -68,7 +68,7 @@ const listen = (btn, label, load) => btn.onclick = async () => {
 function fiche(bird, visits = found[bird[2]] || []) {
   const [, name, latin] = bird, f = FICHES[latin];
   const about = el('div', { className: 'page' }), mine = el('div', { className: 'page', hidden: true });
-  about.append(PORTRAITS[latin] ? model3d(latin) : sprite(latin));
+  about.append(PORTRAITS[latin] ? turnBird(latin) : sprite(latin));
   if (PORTRAITS[latin]) about.append(el('small', { textContent: 'Fais-le tourner avec ton doigt.' }));
   if (f) about.append(el('p', { textContent: LOOKS[latin] }), el('p', { textContent: `Taille\u00a0: ${f[0].replace(' ', '\u00a0')}` }), el('p', { textContent: `Où\u00a0: ${f[1]}` }), el('p', { textContent: f[2] }));
   else about.append(el('p', { textContent: 'Sa description est encore à écrire.' }));
