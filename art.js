@@ -41,8 +41,26 @@ export const PORTRAITS = {
 };
 const PLAIN = mk('#8d7f6c', '#a99b86', '#8d7f6c', '#766a59', '#b8ab96', '#d9cfbc', '#6e6252', '#6a5a45', '#6a5a45');
 
+// Les portraits dessinés (planches ChatGPT détourées), chargés avant le premier affichage
+const DRAWN = {};
+const load = (key, file) => new Promise(done => {
+  const img = new Image();
+  img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
+  img.src = `birds/${file}.png?v=9`;
+});
+const slug = latin => latin.toLowerCase().replace(' ', '-');
+await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
+
 export function drawBird(canvas, latin, { mystery = false, open = false } = {}) {
   const p = PORTRAITS[latin] || PLAIN, c = canvas.getContext('2d');
+  const img = open && latin === 'Erithacus rubecula' ? DRAWN.open : DRAWN[latin];
+  canvas.classList.toggle('art', !!img);
+  if (img) {
+    canvas.width = img.width; canvas.height = img.height;
+    c.drawImage(img, 0, 0);
+    if (mystery) { c.globalCompositeOperation = 'source-in'; c.fillStyle = '#b5a488'; c.fillRect(0, 0, img.width, img.height); }
+    return;
+  }
   canvas.width = 20; canvas.height = 16;
   const rows = BASE.map(r => r.split(''));
   if (p.shape === 'longue') { rows[10].splice(0, 2, 't', 't'); rows[11].splice(0, 4, 't', 't', 't', 'o'); rows[12].splice(0, 2, 'o', 'o'); }

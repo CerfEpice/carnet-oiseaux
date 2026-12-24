@@ -1,9 +1,9 @@
-import { drawBird, icon, robin3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=8';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=8';
-import { handwrite, finishWriting } from './write.js?v=8';
-import { createAlbum } from './album.js?v=8';
+import { drawBird, icon, robin3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=9';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=9';
+import { handwrite, finishWriting } from './write.js?v=9';
+import { createAlbum } from './album.js?v=9';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=8';
+const TEST_SOUND = 'test.mp3?v=9';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 

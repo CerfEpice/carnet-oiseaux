@@ -9,3 +9,4 @@ Tout tourne sur le téléphone, aucun son n'est envoyé.
 - Chant d'essai : extrait de l'enregistrement d'exemple de [BirdNET](https://github.com/birdnet-team/birdnet-website).
 - ONNX Runtime Web (MIT), police Pixelify Sans (OFL).
 - Écriture des notes : Caveat (SIL OFL 1.1)
+- Portraits des 20 oiseaux familiers : générés avec ChatGPT, détourés pour l'appli
