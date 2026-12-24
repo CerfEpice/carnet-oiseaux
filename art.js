@@ -38,7 +38,7 @@ export const PORTRAITS = {
   'Carduelis carduelis': mk(N, '#d5362c', '#a9794a', '#f0cf2a', W, W, N, '#efd9c0', '#c59a85'),
   'Phylloscopus collybita': mk('#7f7d45', '#c9c18a', '#7f7d45', '#66653a', '#d6cd96', '#e8e2bd', '#5e5c35', '#8a6a3a', '#3c342a'),
   'Hirundo rustica': mk('#1f3566', '#b5432c', '#1f3566', '#172a52', '#1f3566', W, '#172a52', N, '#444', 'fourche'),
-  // profils seuls pour le moment
+  // les quatre derniers : pas encore de trois quarts, ils ne tournent pas
   'Phoenicurus ochruros': mk(BR, BR, BR, BR, BR, W, BR),
   'Periparus ater': mk(BR, BR, BR, BR, BR, W, BR),
   'Apus apus': mk(BR, BR, BR, BR, BR, W, BR),
@@ -53,7 +53,7 @@ export const PORTRAITS = {
   'Ardea cinerea': mk(BR, BR, BR, BR, BR, W, BR),
 };
 // Ceux dont on a les 8 angles : les seuls qui tournent
-export const TURNING = new Set(Object.keys(PORTRAITS).slice(0, 20));
+export const TURNING = new Set(Object.keys(PORTRAITS).slice(0, 28));
 const PLAIN = mk('#8d7f6c', '#a99b86', '#8d7f6c', '#766a59', '#b8ab96', '#d9cfbc', '#6e6252', '#6a5a45', '#6a5a45');
 
 // Les portraits dessinés (planches ChatGPT détourées), chargés avant le premier affichage
@@ -61,7 +61,7 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=17`;
+  img.src = `birds/${file}.png?v=18`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
@@ -255,7 +255,7 @@ export function turnBird(latin) {
   }
   sheet.onload = () => { paint(); spin = setInterval(() => { if (!touched && canvas.isConnected) { angle++; paint(); } }, 600); };
   sheet.onerror = () => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Image indisponible.' }));
-  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=17`;
+  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=18`;
   canvas.onpointerdown = e => { last = e.clientX; moved = 0; touched = true; canvas.setPointerCapture(e.pointerId); };
   // un cran tous les 30 points de glissement
   canvas.onpointermove = e => {
