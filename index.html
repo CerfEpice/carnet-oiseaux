@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Carnet d'oiseaux</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main>
-<header><h1>Carnet d'oiseaux</h1><p id="count"></p></header>
+<header><button id="gear" aria-label="Réglages"></button><h1>Carnet d'oiseaux</h1><p id="count"></p></header>
 
 <section id="listen">
   <div id="stage"><canvas class="bird big"></canvas></div>
@@ -23,15 +23,17 @@
 <section id="book" hidden><div id="grid"></div></section>
 
 <section id="labo" hidden>
-  <p>Coin des essais. Rien ici n'ajoute d'oiseau, sauf si tu touches «&nbsp;Ajouter à mon carnet&nbsp;».</p>
-  <button id="test">Analyser le chant d'essai</button>
-  <button id="play">Écouter le chant d'essai</button>
-  <p>Le chant d'essai est un oiseau d'Amérique : le roselin familier.</p>
-  <button id="try-sing">Oiseau qui chante</button>
-  <button id="try-new">Nouvel oiseau</button>
-  <button id="try-3d">Rouge-gorge 3D</button>
-  <button id="try-all">Les portraits</button>
-  <button id="reset">Vider mon carnet</button>
+  <p>Coin des essais. Le chant d'essai est un oiseau d'Amérique, le roselin familier.</p>
+  <div class="tools">
+    <button id="test">Analyser l'essai</button>
+    <button id="play">Écouter le chant d'essai</button>
+    <button id="try-sing">Oiseau qui chante</button>
+    <button id="try-new">Nouvel oiseau</button>
+    <button id="try-3d">Rouge-gorge 3D</button>
+    <button id="try-visit">Rencontre et carte</button>
+    <button id="try-all">Les portraits</button>
+    <button id="reset">Vider mon carnet</button>
+  </div>
 </section>
 </main>
 <nav>
@@ -39,6 +41,6 @@
   <button data-tab="book">Carnet</button>
   <button data-tab="labo">LABO</button>
 </nav>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

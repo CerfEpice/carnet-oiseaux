@@ -63,6 +63,7 @@ export function drawBird(canvas, latin, { mystery = false, open = false } = {}) 
 
 // Petites icônes 9x9
 const ICONS = {
+  gear: ['...xxx...','.x.xxx.x.','.xxxxxxx.','xxx...xxx','xxx...xxx','xxx...xxx','.xxxxxxx.','.x.xxx.x.','...xxx...'],
   listen: ['...xxx...','...xxx...','...xxx...','.x.xxx.x.','.x.xxx.x.','.x.....x.','..xxxxx..','....x....','..xxxxx..'],
   book: ['.........','xxx...xxx','x..x.x..x','x.x.x.x.x','x...x...x','x.x.x.x.x','x...x...x','xxxx.xxxx','....x....'],
   labo: ['..xxxxx..','...x.x...','...x.x...','...x.x...','..x...x..','.x.....x.','.xxxxxxx.','.xxxxxxx.','..xxxxx..'],
@@ -98,6 +99,8 @@ export const FICHES = {
   'Phylloscopus collybita': ['11 cm', 'Bois et buissons.', 'Il répète « tsip-tsap » comme son nom anglais.'],
   'Hirundo rustica': ['19 cm', 'Fermes et campagne, à la belle saison.', 'Gazouillis continu avec un grincement.'],
 };
+
+export const LOOKS = {"Erithacus rubecula": "Rond, face et poitrine orange.", "Turdus merula": "Mâle noir au bec orange, femelle brune.", "Parus major": "Tête noire, joues blanches, ventre jaune barré de noir.", "Cyanistes caeruleus": "Calotte bleue, ventre jaune.", "Passer domesticus": "Brun et trapu ; le mâle a une bavette noire.", "Fringilla coelebs": "Mâle à poitrine rosée et calotte bleu-gris.", "Columba palumbus": "Gros pigeon gris avec une tache blanche au cou.", "Streptopelia decaocto": "Beige clair, fin collier noir.", "Corvus corone": "Entièrement noire, bec épais.", "Pica pica": "Noire et blanche, longue queue à reflets.", "Garrulus glandarius": "Brun rosé, aile à miroir bleu.", "Sturnus vulgaris": "Noir à reflets, piqueté en hiver.", "Dendrocopos major": "Noir et blanc, bas-ventre rouge.", "Picus viridis": "Vert, calotte rouge, croupion jaune.", "Troglodytes troglodytes": "Minuscule boule brune, queue dressée.", "Sylvia atricapilla": "Grise ; calotte noire (mâle) ou rousse (femelle).", "Chloris chloris": "Vert olive, barre jaune sur l'aile.", "Carduelis carduelis": "Face rouge, large bande jaune sur l'aile.", "Phylloscopus collybita": "Petit, brun olive, sans cesse en mouvement.", "Hirundo rustica": "Dos bleu nuit, gorge rousse, queue fourchue."};
 
 // Rouge-gorge en petits cubes
 function voxels() {

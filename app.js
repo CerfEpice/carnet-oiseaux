@@ -1,6 +1,8 @@
-import { drawBird, icon, robin3d, PORTRAITS, FICHES } from './art.js?v=3';
+import { drawBird, icon, robin3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=4';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=4';
 const $ = s => document.querySelector(s);
-const SR = 32000, MAX_SECONDS = 30, KEY = 'carnet-oiseaux';
+const TEST_SOUND = 'test.mp3?v=4';
+const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
 // Oiseau du chant d'essai (américain) : hors liste de France, il ne compte pas dans le total
@@ -34,7 +36,7 @@ function sing(on) {
 
 // Fenêtres en pixels
 function popup(...kids) {
-  const close = () => { veil.querySelectorAll('.volume').forEach(c => c.stop()); veil.remove(); };
+  const close = () => { stopSound(); veil.querySelectorAll('.volume').forEach(c => c.stop()); veil.remove(); };
   const box = el('div', { className: 'window' }, ...kids);
   const veil = el('div', { className: 'veil' }, box);
   document.body.append(veil);
@@ -52,41 +54,90 @@ function celebrate(bird) {
   }
   w.box.append(button('Super', 'green', w.close));
 }
-function fiche(bird, when) {
+const listen = (btn, label, load) => btn.onclick = async () => {
+  if (btn.textContent === 'Stop') return stopSound();
+  try {
+    const data = await load();
+    if (!data) { btn.textContent = 'Pas de son gardé'; return; }
+    btn.textContent = 'Stop';
+    await playSound(data, () => btn.textContent = label);
+  } catch { btn.textContent = 'Lecture impossible'; }
+};
+function fiche(bird, visits = found[bird[2]] || []) {
   const [, name, latin] = bird, f = FICHES[latin];
+  const about = el('div', { className: 'page' }), mine = el('div', { className: 'page', hidden: true });
+  about.append(latin === HERO ? robin3d() : sprite(latin));
+  if (latin === HERO) about.append(el('small', { textContent: 'Fais-le tourner avec ton doigt.' }));
+  if (f) about.append(el('p', { textContent: LOOKS[latin] }), el('p', { textContent: `Taille\u00a0: ${f[0]}. Où\u00a0: ${f[1]}` }), el('p', { textContent: f[2] }));
+  else about.append(el('p', { textContent: 'Sa description est encore à écrire.' }));
+  about.append(el('a', { textContent: 'Autres chants (xeno-canto)', target: '_blank', rel: 'noopener', href: `https://xeno-canto.org/species/${latin.replace(/ /g, '-')}` }));
+
+  // Une rencontre à la fois, pour que tout tienne à l'écran
+  let k = visits.length - 1;
+  function renderVisit() {
+    stopSound();
+    const v = visits[k];
+    if (!v) return mine.replaceChildren(el('p', { textContent: 'Pas encore de rencontre.' }));
+    const play = button('Réécouter', 'green');
+    listen(play, 'Réécouter', async () => v.demo ? (await fetch(TEST_SOUND)).arrayBuffer() : getSound(v.id));
+    mine.replaceChildren(el('b', { textContent: `Entendu le ${v.date}` }), el('p', { textContent: v.lieu || 'Lieu non noté' }), play);
+    if (v.lat != null) mine.append(map(v.lat, v.lon), el('small', { textContent: 'Touche la carte pour l\'ouvrir dans Plans.' }));
+    if (visits.length > 1) mine.append(el('div', { className: 'row' },
+      button('<', 'brown', () => { k = (k + visits.length - 1) % visits.length; renderVisit(); }),
+      el('span', { textContent: `${k + 1} / ${visits.length}` }),
+      button('>', 'brown', () => { k = (k + 1) % visits.length; renderVisit(); })));
+  }
+  const tabA = button('Portrait', 'blue'), tabB = button('Rencontres', 'plum dim');
+  const show = second => { about.hidden = second; mine.hidden = !second; tabA.classList.toggle('dim', second); tabB.classList.toggle('dim', !second); stopSound(); };
+  tabA.onclick = () => show(false); tabB.onclick = () => show(true);
   const w = popup(el('b', { className: 'name', textContent: name }), el('i', { textContent: latin }),
-    latin === HERO ? robin3d() : sprite(latin));
-  if (latin === HERO) w.box.append(el('small', { textContent: 'Fais-le tourner avec ton doigt.' }));
-  if (when) w.box.append(el('small', { textContent: `Découvert le ${when}` }));
-  if (f) w.box.append(el('p', { textContent: `Taille\u00a0: ${f[0]}` }), el('p', { textContent: f[1] }), el('p', { textContent: f[2] }));
-  else w.box.append(el('p', { textContent: 'Sa fiche est encore à écrire.' }));
-  w.box.append(el('a', { textContent: 'Écouter son chant (xeno-canto)', target: '_blank', rel: 'noopener',
-    href: `https://xeno-canto.org/species/${latin.replace(/ /g, '-')}` }), button('Fermer', 'brown', w.close));
+    el('div', { className: 'row' }, tabA, tabB), about, mine);
+  renderVisit();
+  w.box.append(button('Fermer', 'brown', w.close));
 }
 
-// Carnet (reste sur le téléphone)
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-let found = load();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(found)); } catch {} };
+// Noter une rencontre : lieu écrit et épingle, tous deux facultatifs
+function meet(bird, sound, done) {
+  const input = el('input', { type: 'text', placeholder: 'Ex. : parc de Sceaux', maxLength: 80 });
+  let spot;
+  const pin = button('Épingler ma position', 'blue');
+  pin.onclick = () => {
+    pin.textContent = 'Je cherche...';
+    navigator.geolocation.getCurrentPosition(
+      p => { spot = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; pin.textContent = 'Position épinglée'; },
+      () => pin.textContent = 'Position indisponible', { enableHighAccuracy: true, timeout: 10000 });
+  };
+  const ok = button('Enregistrer', 'green'), no = button('Annuler', 'brown');
+  const w = popup(el('b', { className: 'name', textContent: bird[1] }), el('p', { textContent: 'Où l\'as-tu entendu\u00a0?' }), input, pin, ok, no);
+  no.onclick = w.close;
+  ok.onclick = async () => {
+    ok.disabled = true;
+    const id = `${Date.now()}`, fresh = !found[bird[2]];
+    try { if (sound) await keepSound(id, sound); } catch { alert('Le son n\'a pas pu être gardé sur ce téléphone.'); }
+    (found[bird[2]] ||= []).push({ id, date: new Date().toLocaleDateString('fr-FR'), lieu: input.value.trim(), ...spot });
+    saveFound(); renderBook(); w.close(); done(); if (fresh) celebrate(bird);
+  };
+}
+
 function renderBook() {
   const have = birds.filter(b => found[b[2]]), rest = birds.filter(b => !found[b[2]]);
   const extra = found[TEST[2]] ? [TEST] : [];
   $('#count').textContent = `${have.length} / ${birds.length} oiseaux`;
   $('#grid').replaceChildren(...[...extra, ...have, ...rest].map(b => found[b[2]]
-    ? el('button', { className: 'cell', onclick: () => fiche(b, found[b[2]]) }, sprite(b[2]), el('b', { textContent: b[1] }), el('small', { textContent: found[b[2]] }))
+    ? el('button', { className: 'cell', onclick: () => fiche(b) }, sprite(b[2]), el('b', { textContent: b[1] }), el('small', { textContent: found[b[2]].at(-1).date }))
     : el('div', { className: 'cell' }, sprite(b[2], true), el('b', { textContent: '???' }))));
 }
 renderBook();
 
 document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === btn));
-  sample.pause();
+  stopSound();
   document.querySelectorAll('section').forEach(s => s.hidden = s.id !== btn.dataset.tab);
   scrollTo(0, 0);
 });
 $('#reset').onclick = () => {
   const w = popup(el('p', { textContent: 'Effacer tous les oiseaux du carnet\u00a0?' }));
-  w.box.append(button('Effacer', 'plum', () => { found = {}; save(); renderBook(); w.close(); }), button('Garder', 'green', () => w.close()));
+  w.box.append(button('Effacer', 'plum', () => { for (const k in found) delete found[k]; saveFound(); clearSounds(); renderBook(); w.close(); }), button('Garder', 'green', () => w.close()));
 };
 
 // Moteur d'écoute
@@ -117,11 +168,7 @@ function show(results) {
   const [i, score] = results[0], bird = pool[i];
   status(score >= 0.6 ? 'J\'ai trouvé\u00a0!' : 'Je ne suis pas sûr, mais je pense à\u00a0:');
   const add = el('button', { textContent: 'Ajouter à mon carnet' });
-  add.onclick = () => {
-    const fresh = !found[bird[2]];
-    found[bird[2]] ||= new Date().toLocaleDateString('fr-FR');
-    save(); renderBook(); if (fresh) celebrate(bird); add.disabled = true; add.textContent = 'Dans ton carnet';
-  };
+  add.onclick = () => meet(bird, lastSound, () => { add.disabled = true; add.textContent = 'Dans ton carnet'; });
   box.replaceChildren(el('div', { className: 'card' }, el('b', { className: 'name', textContent: bird[1] }),
     el('i', { textContent: bird[2] }), el('span', { textContent: `Confiance\u00a0: ${Math.round(score * 100)}\u00a0%` }), add));
 }
@@ -136,9 +183,13 @@ async function toPcm(buffer) {
   src.buffer = audio; src.connect(off.destination); src.start();
   return (await off.startRendering()).getChannelData(0).slice();
 }
+let lastSound;
 async function process(blobOrResponse) {
-  setBusy(true); status('Je prépare le son...');
-  try { analyse(await toPcm(await blobOrResponse.arrayBuffer())); }
+  setBusy(true); status('Je prépare le son...'); stopSound();
+  try {
+    lastSound = blobOrResponse instanceof Blob ? blobOrResponse : await blobOrResponse.blob();
+    analyse(await toPcm(await lastSound.arrayBuffer()));
+  }
   catch { fail('Je n\'arrive pas à lire ce son. Réessaie.'); }
 }
 
@@ -150,6 +201,8 @@ $('#rec').onclick = async () => {
   $('#rec').disabled = true;
   let stream;
   try {
+    stopSound();
+    if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch { $('#rec').disabled = false; return status('Micro refusé ou indisponible. Autorise-le dans Safari.'); }
   const chunks = [];
@@ -174,21 +227,40 @@ $('#test').onclick = async () => {
   document.querySelector('[data-tab=listen]').click();
   $('#results').replaceChildren();
   pool = [...birds, TEST];
-  process(await fetch('test.mp3'));
+  process(await fetch(TEST_SOUND));
 };
 
 // LABO
-const sample = new Audio('test.mp3');
-const playLabel = () => $('#play').textContent = sample.paused ? 'Écouter le chant d\'essai' : 'Stop';
-sample.onplay = sample.onpause = playLabel;
-$('#play').onclick = () => { if (sample.paused) { sample.currentTime = 0; sample.play(); } else sample.pause(); };
+const PLAY = 'Écouter le chant d\'essai';
+listen($('#play'), PLAY, async () => (await fetch(TEST_SOUND)).arrayBuffer());
 const robinEntry = () => birds.find(b => b[2] === HERO);
 $('#try-sing').onclick = () => { document.querySelector('[data-tab=listen]').click(); if (busy) return; sing(true); setTimeout(() => { if (!busy && recorder?.state !== 'recording') sing(false); }, 4000); };
 $('#try-new').onclick = () => celebrate(robinEntry());
+$('#try-visit').onclick = () => { fiche(robinEntry(), [{ demo: true, date: '24/12/2026', lieu: 'Jardin du Luxembourg (exemple)', lat: 48.8462, lon: 2.3372 }]); document.querySelector('.veil .plum').click(); };
 $('#try-3d').onclick = () => fiche(robinEntry());
 $('#try-all').onclick = () => {
   const list = Object.keys(PORTRAITS).map(l => birds.find(b => b[2] === l)).filter(Boolean);
   const w = popup(el('b', { className: 'name', textContent: 'Les portraits' }),
     el('div', { className: 'gallery' }, ...list.map(b => el('button', { className: 'cell', onclick: () => fiche(b) }, sprite(b[2]), el('b', { textContent: b[1] })))));
+  w.box.append(button('Fermer', 'brown', w.close));
+};
+
+// Réglages : jour ou nuit, volume des écoutes
+const applyTheme = () => { document.documentElement.classList.toggle('night', settings.night); };
+applyTheme();
+$('#gear').append(icon('gear', '#fff'));
+$('#gear').onclick = () => {
+  const row = (label, choices, key) => {
+    const buttons = choices.map(([text, value]) => button(text, settings[key] === value ? 'green' : 'brown dim', () => {
+      settings[key] = value; saveSettings(); applyTheme();
+      buttons.forEach((b, i) => b.className = choices[i][1] === value ? 'green' : 'brown dim');
+    }));
+    return [el('p', { textContent: label }), el('div', { className: 'row' }, ...buttons)];
+  };
+  const test = button('Essayer le son', 'blue');
+  listen(test, 'Essayer le son', async () => (await fetch(TEST_SOUND)).arrayBuffer());
+  const w = popup(el('b', { className: 'name', textContent: 'Réglages' }),
+    ...row('Affichage', [['Jour', false], ['Nuit', true]], 'night'),
+    ...row('Volume des écoutes', [['Doux', 0.3], ['Moyen', 0.6], ['Fort', 1]], 'volume'), test);
   w.box.append(button('Fermer', 'brown', w.close));
 };
