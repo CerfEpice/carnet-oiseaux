@@ -38,7 +38,22 @@ export const PORTRAITS = {
   'Carduelis carduelis': mk(N, '#d5362c', '#a9794a', '#f0cf2a', W, W, N, '#efd9c0', '#c59a85'),
   'Phylloscopus collybita': mk('#7f7d45', '#c9c18a', '#7f7d45', '#66653a', '#d6cd96', '#e8e2bd', '#5e5c35', '#8a6a3a', '#3c342a'),
   'Hirundo rustica': mk('#1f3566', '#b5432c', '#1f3566', '#172a52', '#1f3566', W, '#172a52', N, '#444', 'fourche'),
+  // profils seuls pour le moment
+  'Phoenicurus ochruros': mk(BR, BR, BR, BR, BR, W, BR),
+  'Periparus ater': mk(BR, BR, BR, BR, BR, W, BR),
+  'Apus apus': mk(BR, BR, BR, BR, BR, W, BR),
+  'Prunella modularis': mk(BR, BR, BR, BR, BR, W, BR),
+  'Turdus philomelos': mk(BR, BR, BR, BR, BR, W, BR),
+  'Motacilla alba': mk(BR, BR, BR, BR, BR, W, BR),
+  'Sitta europaea': mk(BR, BR, BR, BR, BR, W, BR),
+  'Luscinia megarhynchos': mk(BR, BR, BR, BR, BR, W, BR),
+  'Buteo buteo': mk(BR, BR, BR, BR, BR, W, BR),
+  'Anas platyrhynchos': mk(BR, BR, BR, BR, BR, W, BR),
+  'Chroicocephalus ridibundus': mk(BR, BR, BR, BR, BR, W, BR),
+  'Ardea cinerea': mk(BR, BR, BR, BR, BR, W, BR),
 };
+// Ceux dont on a les 8 angles : les seuls qui tournent
+export const TURNING = new Set(Object.keys(PORTRAITS).slice(0, 20));
 const PLAIN = mk('#8d7f6c', '#a99b86', '#8d7f6c', '#766a59', '#b8ab96', '#d9cfbc', '#6e6252', '#6a5a45', '#6a5a45');
 
 // Les portraits dessinés (planches ChatGPT détourées), chargés avant le premier affichage
@@ -46,13 +61,25 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=15`;
+  img.src = `birds/${file}.png?v=16`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
 
 // Oiseau vivant : œil et bec repérés sur chaque dessin (x et y de l'œil, début du bec, ligne du bec)
 const FACE = {
+  'Phoenicurus ochruros': [293, 86, 316, 97],
+  'Periparus ater': [297, 93, 320, 102],
+  'Apus apus': [301, 86, 324, 95],
+  'Prunella modularis': [290, 78, 315, 86],
+  'Turdus philomelos': [273, 75, 297, 84],
+  'Motacilla alba': [288, 98, 318, 104],
+  'Sitta europaea': [269, 108, 297, 115],
+  'Luscinia megarhynchos': [283, 88, 400, 95],
+  'Buteo buteo': [279, 48, 304, 62],
+  'Anas platyrhynchos': [279, 52, 298, 80],
+  'Chroicocephalus ridibundus': [297, 51, 322, 74],
+  'Ardea cinerea': [240, 42, 258, 57, 10],
   'Carduelis carduelis': [277, 80, 305, 96], 'Chloris chloris': [279, 86, 306, 98], 'Columba palumbus': [295, 57, 318, 78],
   'Corvus corone': [285, 53, 303, 66], 'Cyanistes caeruleus': [277, 95, 318, 100], 'Dendrocopos major': [264, 45, 294, 47],
   'Erithacus rubecula': [270, 106, 302, 112], 'Fringilla coelebs': [277, 92, 309, 104], 'Garrulus glandarius': [284, 74, 314, 92],
@@ -68,10 +95,10 @@ function variant(latin, kind) {
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false;
   g.drawImage(img, 0, 0);
-  const [ex, ey, bx, by] = FACE[latin];
+  const [ex, ey, bx, by, eye] = FACE[latin];
   if (kind === 'blink') {
     // la paupière prend la couleur la plus présente autour de l'œil
-    const r = latin === 'Turdus merula' ? 11 : 18, seen = {};
+    const r = eye || (latin === 'Turdus merula' ? 11 : 18), seen = {};
     for (let a = 0; a < 40; a++) {
       const [R, G, B, A] = g.getImageData(Math.round(ex + (r + 6) * Math.cos(a / 40 * 2 * Math.PI)), Math.round(ey + (r + 6) * Math.sin(a / 40 * 2 * Math.PI)), 1, 1).data;
       if (A) { const k = `${R >> 4},${G >> 4},${B >> 4}`; (seen[k] ||= [0, `rgb(${R},${G},${B})`])[0]++; }
@@ -195,9 +222,21 @@ export const FICHES = {
   'Carduelis carduelis': ['12 cm', 'Friches, vergers, jardins.', 'Babil vif et tintant.'],
   'Phylloscopus collybita': ['11 cm', 'Bois et buissons.', 'Il répète « tsip-tsap » comme son nom anglais.'],
   'Hirundo rustica': ['19 cm', 'Fermes et campagne, à la belle saison.', 'Gazouillis continu avec un grincement.'],
+  'Phoenicurus ochruros': ['14 cm', 'Toits, murs, rochers.', 'Strophes avec un bruit de papier froissé.'],
+  'Periparus ater': ['11 cm', 'Forêts de conifères, grands parcs.', 'Un « ti-tu ti-tu » vif et aigu.'],
+  'Apus apus': ['17 cm', 'Dans le ciel des villes, l\'été.', 'Cris stridents en vol, par bandes.'],
+  'Prunella modularis': ['14 cm', 'Haies et buissons, au sol.', 'Petit gazouillis rapide et aigu.'],
+  'Turdus philomelos': ['22 cm', 'Bois, parcs, jardins.', 'Chaque motif répété deux ou trois fois.'],
+  'Motacilla alba': ['18 cm', 'Parkings, pelouses, bords d\'eau.', 'Un « tsi-lip » sec en vol.'],
+  'Sitta europaea': ['14 cm', 'Vieux arbres, forêts et parcs.', 'Sifflets forts et répétés.'],
+  'Luscinia megarhynchos': ['16 cm', 'Fourrés épais, près de l\'eau.', 'Chant riche et puissant, même la nuit.'],
+  'Buteo buteo': ['52 cm', 'Campagne et lisières, sur un poteau.', 'Un miaulement aigu en vol.'],
+  'Anas platyrhynchos': ['55 cm', 'Mares, lacs, rivières.', 'Le « coin-coin » vient surtout de la femelle.'],
+  'Chroicocephalus ridibundus': ['38 cm', 'Rivières, lacs, villes, côtes.', 'Cris rauques et criards.'],
+  'Ardea cinerea': ['95 cm', 'Bords d\'eau et prés humides.', 'Un « fraaank » rauque en vol.'],
 };
 
-export const LOOKS = {"Erithacus rubecula": "Rond, face et poitrine orange.", "Turdus merula": "Mâle noir au bec orange, femelle brune.", "Parus major": "Tête noire, joues blanches, ventre jaune barré de noir.", "Cyanistes caeruleus": "Calotte bleue, ventre jaune.", "Passer domesticus": "Brun et trapu ; le mâle a une bavette noire.", "Fringilla coelebs": "Mâle à poitrine rosée et calotte bleu-gris.", "Columba palumbus": "Gros pigeon gris avec une tache blanche au cou.", "Streptopelia decaocto": "Beige clair, fin collier noir.", "Corvus corone": "Entièrement noire, bec épais.", "Pica pica": "Noire et blanche, longue queue à reflets.", "Garrulus glandarius": "Brun rosé, aile à miroir bleu.", "Sturnus vulgaris": "Noir à reflets, piqueté en hiver.", "Dendrocopos major": "Noir et blanc, bas-ventre rouge.", "Picus viridis": "Vert, calotte rouge, croupion jaune.", "Nannus troglodytes": "Minuscule boule brune, queue dressée.", "Sylvia atricapilla": "Grise ; calotte noire (mâle) ou rousse (femelle).", "Chloris chloris": "Vert olive, barre jaune sur l'aile.", "Carduelis carduelis": "Face rouge, large bande jaune sur l'aile.", "Phylloscopus collybita": "Petit, brun olive, sans cesse en mouvement.", "Hirundo rustica": "Dos bleu nuit, gorge rousse, queue fourchue."};
+export const LOOKS = {"Erithacus rubecula": "Rond, face et poitrine orange.", "Turdus merula": "Mâle noir au bec orange, femelle brune.", "Parus major": "Tête noire, joues blanches, ventre jaune barré de noir.", "Cyanistes caeruleus": "Calotte bleue, ventre jaune.", "Passer domesticus": "Brun et trapu ; le mâle a une bavette noire.", "Fringilla coelebs": "Mâle à poitrine rosée et calotte bleu-gris.", "Columba palumbus": "Gros pigeon gris avec une tache blanche au cou.", "Streptopelia decaocto": "Beige clair, fin collier noir.", "Corvus corone": "Entièrement noire, bec épais.", "Pica pica": "Noire et blanche, longue queue à reflets.", "Garrulus glandarius": "Brun rosé, aile à miroir bleu.", "Sturnus vulgaris": "Noir à reflets, piqueté en hiver.", "Dendrocopos major": "Noir et blanc, bas-ventre rouge.", "Picus viridis": "Vert, calotte rouge, croupion jaune.", "Nannus troglodytes": "Minuscule boule brune, queue dressée.", "Sylvia atricapilla": "Grise ; calotte noire (mâle) ou rousse (femelle).", "Chloris chloris": "Vert olive, barre jaune sur l'aile.", "Carduelis carduelis": "Face rouge, large bande jaune sur l'aile.", "Phylloscopus collybita": "Petit, brun olive, sans cesse en mouvement.", "Hirundo rustica": "Dos bleu nuit, gorge rousse, queue fourchue.", 'Phoenicurus ochruros': 'Gris sombre, queue rousse qui tremble.', 'Periparus ater': 'Petite, tête noire et joues blanches.', 'Apus apus': 'Brun-noir, longues ailes en faux.', 'Prunella modularis': 'Brun rayé, tête et gorge grises.', 'Turdus philomelos': 'Dos brun, poitrine mouchetée.', 'Motacilla alba': 'Noir, blanc et gris, longue queue.', 'Sitta europaea': 'Dos bleu-gris, masque noir, ventre orangé.', 'Luscinia megarhynchos': 'Brun uni, queue rousse.', 'Buteo buteo': 'Grand rapace brun, poitrine tachée.', 'Anas platyrhynchos': 'Mâle à tête verte et bec jaune.', 'Chroicocephalus ridibundus': 'Blanche et grise, bec et pattes rouges.', 'Ardea cinerea': 'Très grand, gris, long bec jaune.'};
 
 // L'oiseau qui tourne : 5 dessins (face, 3/4, profil, 3/4 dos, dos), les 3 autres angles en miroir
 export function turnBird(latin) {
@@ -215,7 +254,7 @@ export function turnBird(latin) {
   }
   sheet.onload = () => { paint(); spin = setInterval(() => { if (!touched && canvas.isConnected) { angle++; paint(); } }, 600); };
   sheet.onerror = () => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Image indisponible.' }));
-  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=15`;
+  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=16`;
   canvas.onpointerdown = e => { last = e.clientX; moved = 0; touched = true; canvas.setPointerCapture(e.pointerId); };
   // un cran tous les 30 points de glissement
   canvas.onpointermove = e => {

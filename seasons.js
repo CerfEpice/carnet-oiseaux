@@ -22,6 +22,18 @@ export const SEASONS = {
   'Carduelis carduelis': [range(3, 8), 'Du printemps à l\'été.'],
   'Phylloscopus collybita': [[...range(3, 7), 9, 10], 'Dès mars, puis un peu à l\'automne.'],
   'Hirundo rustica': [range(4, 9), 'Absente l\'hiver, elle est en Afrique.'],
+  'Phoenicurus ochruros': [range(3, 10), 'Surtout de mars à l\'automne.'],
+  'Periparus ater': [range(2, 6), 'Chante de la fin d\'hiver au printemps.'],
+  'Apus apus': [range(5, 8), 'Là de mai à août seulement.'],
+  'Prunella modularis': [range(2, 7), 'Surtout au printemps.'],
+  'Turdus philomelos': [range(2, 7), 'Chante de la fin d\'hiver à l\'été.'],
+  'Motacilla alba': [ALL, 'Se fait entendre toute l\'année.'],
+  'Sitta europaea': [range(1, 5), 'Siffle surtout en fin d\'hiver.'],
+  'Luscinia megarhynchos': [range(4, 6), 'Chante d\'avril à juin.'],
+  'Buteo buteo': [ALL, 'Miaule toute l\'année, surtout au printemps.'],
+  'Anas platyrhynchos': [ALL, 'Cancane toute l\'année.'],
+  'Chroicocephalus ridibundus': [ALL, 'Crie toute l\'année.'],
+  'Ardea cinerea': [ALL, 'Toute l\'année, mais peu bavard.'],
 };
 export const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 // Le décor du classeur, mois par mois : couleur de couverture et autocollants

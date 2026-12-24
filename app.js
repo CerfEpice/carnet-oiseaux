@@ -1,11 +1,11 @@
-import { drawBird, icon, turnBird, perform, blink, PORTRAITS, FICHES, LOOKS } from './art.js?v=15';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=15';
-import { handwrite, finishWriting } from './write.js?v=15';
-import { createAlbum } from './album.js?v=15';
-import { SEASONS, MONTHS } from './seasons.js?v=15';
-import { register, isReady, prepare } from './offline.js?v=15';
+import { drawBird, icon, turnBird, perform, blink, PORTRAITS, TURNING, FICHES, LOOKS } from './art.js?v=16';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=16';
+import { handwrite, finishWriting } from './write.js?v=16';
+import { createAlbum } from './album.js?v=16';
+import { SEASONS, MONTHS } from './seasons.js?v=16';
+import { register, isReady, prepare } from './offline.js?v=16';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=15';
+const TEST_SOUND = 'test.mp3?v=16';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
@@ -72,8 +72,8 @@ const listen = (btn, label, load) => btn.onclick = async () => {
 function fiche(bird, visits = found[bird[2]] || []) {
   const [, name, latin] = bird, f = FICHES[latin];
   const about = el('div', { className: 'page' }), mine = el('div', { className: 'page', hidden: true });
-  about.append(PORTRAITS[latin] ? turnBird(latin) : sprite(latin));
-  if (PORTRAITS[latin]) about.append(el('small', { textContent: 'Fais-le tourner avec ton doigt.' }));
+  about.append(TURNING.has(latin) ? turnBird(latin) : sprite(latin));
+  if (TURNING.has(latin)) about.append(el('small', { textContent: 'Fais-le tourner avec ton doigt.' }));
   if (f) about.append(el('p', { textContent: LOOKS[latin] }), el('p', { textContent: `Taille\u00a0: ${f[0].replace(' ', '\u00a0')}` }), el('p', { textContent: `Où\u00a0: ${f[1]}` }), el('p', { textContent: f[2] }));
   else about.append(el('p', { textContent: 'Sa description est encore à écrire.' }));
   const notes = () => [...about.querySelectorAll('p')];
@@ -159,7 +159,7 @@ const GOALS = [
   ['listen', 'Premier chant', 'Ton premier oiseau', 1, m => m.length],
   ['leaf', 'Le jardin', '5 oiseaux familiers', 5, m => m.filter(([l]) => FICHES[l]).length],
   ['ten', 'Collectionneur', '10 espèces', 10, m => m.length],
-  ['crown', 'Les vingt', 'Tous les illustrés', 20, m => m.filter(([l]) => PORTRAITS[l]).length],
+  ['crown', 'Les vingt', '20 oiseaux illustrés', 20, m => m.filter(([l]) => PORTRAITS[l]).length],
   ['wood', 'Toc toc', 'Pic épeiche et pic vert', 2, m => has(m, 'Dendrocopos major', 'Picus viridis')],
   ['duo', 'Famille mésange', 'La bleue et la charbonnière', 2, m => has(m, 'Parus major', 'Cyanistes caeruleus')],
   // Moments

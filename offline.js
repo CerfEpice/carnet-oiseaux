@@ -1,11 +1,12 @@
 // Tout ce qu'il faut garder sur le téléphone pour reconnaître un chant sans réseau
+import { TURNING } from './art.js?v=16';
 const APP = 'carnet-app', EAR = 'oreille-v3';
 const MODEL = [0, 1, 2, 3].map(p => `model/part0${p}`);
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 const files = latins => ['./', 'style.css', 'app.js', 'art.js', 'album.js', 'store.js', 'write.js', 'offline.js', 'seasons.js', 'worker.js',
   'birds.json', 'icon.png', 'test.mp3', 'vendor/ort.wasm.min.mjs', 'vendor/ort-wasm-simd-threaded.mjs', 'vendor/ort-wasm-simd-threaded.wasm',
   ...['digits', 'latin-400', 'latin-700', 'latin-ext-400', 'latin-ext-700', 'main'].map(f => `fonts/${f}.woff2`),
-  ...latins.flatMap(l => [`birds/${slug(l)}.png`, `birds/turn/${slug(l)}.png`]), 'birds/erithacus-rubecula-open.png'];
+  ...latins.flatMap(l => [`birds/${slug(l)}.png`, ...(TURNING.has(l) ? [`birds/turn/${slug(l)}.png`] : [])]), 'birds/erithacus-rubecula-open.png'];
 
 export const register = () => navigator.serviceWorker?.register('sw.js').catch(() => {});
 
