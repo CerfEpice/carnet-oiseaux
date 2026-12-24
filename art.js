@@ -63,6 +63,11 @@ export function drawBird(canvas, latin, { mystery = false, open = false } = {}) 
 
 // Petites icônes 9x9
 const ICONS = {
+  goals: ['...xxx...','..x...x..','.x..x..x.','x..xxx..x','x.xxxxx.x','x..xxx..x','.x.x.x.x.','..x...x..','...xxx...'],
+  sun: ['....x....','.x.....x.','...xxx...','..xxxxx..','x.xxxxx.x','..xxxxx..','...xxx...','.x.....x.','....x....'],
+  leaf: ['......xxx','....xxxxx','..xxxxxxx','.xxxx.xx.','.xxx.xxx.','.xx.xxx..','.x.xxx...','.xxx.....','x........'],
+  pin: ['...xxx...','..xxxxx..','.xx...xx.','.xx...xx.','..xxxxx..','...xxx...','....x....','....x....','..xxxxx..'],
+  wood: ['...xxxx..','..xxxxxx.','..xxx.xxx','..xxxxx..','..xxx....','.xxxx....','.xxxx....','..xx.....','.xx......'],
   gear: ['...xxx...','.x.xxx.x.','.xxxxxxx.','xxx...xxx','xxx...xxx','xxx...xxx','.xxxxxxx.','.x.xxx.x.','...xxx...'],
   listen: ['...xxx...','...xxx...','...xxx...','.x.xxx.x.','.x.xxx.x.','.x.....x.','..xxxxx..','....x....','..xxxxx..'],
   book: ['.........','xxx...xxx','x..x.x..x','x.x.x.x.x','x...x...x','x.x.x.x.x','x...x...x','xxxx.xxxx','....x....'],

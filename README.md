@@ -8,3 +8,4 @@ Tout tourne sur le téléphone, aucun son n'est envoyé.
 - Liste des oiseaux de France : calculée avec BirdNET+ Geomodel V4.0 ; noms issus de la taxonomie BirdNET Live.
 - Chant d'essai : extrait de l'enregistrement d'exemple de [BirdNET](https://github.com/birdnet-team/birdnet-website).
 - ONNX Runtime Web (MIT), police Pixelify Sans (OFL).
+- Écriture des notes : Caveat (SIL OFL 1.1)

@@ -8,6 +8,7 @@ export const found = read(KEY, {});
 for (const [k, v] of Object.entries(found)) if (typeof v === 'string') found[k] = [{ id: k, date: v }];
 export const saveFound = () => write(KEY, found);
 export const settings = read(SET, { night: false, volume: 1 });
+settings.pencil ??= true;
 export const saveSettings = () => write(SET, settings);
 
 let db;

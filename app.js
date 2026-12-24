@@ -1,7 +1,8 @@
-import { drawBird, icon, robin3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=4';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=4';
+import { drawBird, icon, robin3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=6';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=6';
+import { handwrite, finishWriting } from './write.js?v=6';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=4';
+const TEST_SOUND = 'test.mp3?v=6';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
@@ -36,14 +37,14 @@ function sing(on) {
 
 // Fenêtres en pixels
 function popup(...kids) {
-  const close = () => { stopSound(); veil.querySelectorAll('.volume').forEach(c => c.stop()); veil.remove(); };
+  const close = () => { finishWriting(); stopSound(); veil.querySelectorAll('.volume').forEach(c => c.stop()); veil.remove(); };
   const box = el('div', { className: 'window' }, ...kids);
   const veil = el('div', { className: 'veil' }, box);
   document.body.append(veil);
   return { box, close };
 }
 const button = (text, className, onclick) => el('button', { textContent: text, className, onclick });
-function celebrate(bird) {
+function celebrate(bird, then) {
   const w = popup(el('b', { className: 'name', textContent: 'Nouvel oiseau\u00a0!' }), sprite(bird[2]), el('b', { textContent: bird[1] }));
   w.box.classList.add('party');
   const colors = ['#a8442f', '#4f7a3a', '#2f6f8f', '#d9a520'];
@@ -52,7 +53,7 @@ function celebrate(bird) {
     d.style.cssText = `left:${Math.random() * 96}%;background:${colors[i % 4]};animation-delay:${Math.random() * .6}s`;
     w.box.append(d);
   }
-  w.box.append(button('Super', 'green', w.close));
+  w.box.append(button('Super', 'green', () => { w.close(); then?.(); }));
 }
 const listen = (btn, label, load) => btn.onclick = async () => {
   if (btn.textContent === 'Stop') return stopSound();
@@ -70,6 +71,8 @@ function fiche(bird, visits = found[bird[2]] || []) {
   if (latin === HERO) about.append(el('small', { textContent: 'Fais-le tourner avec ton doigt.' }));
   if (f) about.append(el('p', { textContent: LOOKS[latin] }), el('p', { textContent: `Taille\u00a0: ${f[0].replace(' ', '\u00a0')}` }), el('p', { textContent: `Où\u00a0: ${f[1]}` }), el('p', { textContent: f[2] }));
   else about.append(el('p', { textContent: 'Sa description est encore à écrire.' }));
+  const notes = () => [...about.querySelectorAll('p')];
+  about.onclick = finishWriting; mine.onclick = finishWriting;
   about.append(el('a', { textContent: 'Autres chants (xeno-canto)', target: '_blank', rel: 'noopener', href: `https://xeno-canto.org/species/${latin.replace(/ /g, '-')}` }));
 
   // Une rencontre à la fois, pour que tout tienne à l'écran
@@ -77,23 +80,25 @@ function fiche(bird, visits = found[bird[2]] || []) {
   function renderVisit() {
     stopSound();
     const v = visits[k];
-    if (!v) return mine.replaceChildren(el('p', { textContent: 'Pas encore de rencontre.' }));
+    if (!v) { mine.replaceChildren(el('p', { textContent: 'Pas encore de rencontre.' })); if (!mine.hidden) handwrite(mine.querySelectorAll('p')); return; }
     const play = button('Réécouter', 'green');
     listen(play, 'Réécouter', async () => v.demo ? (await fetch(TEST_SOUND)).arrayBuffer() : getSound(v.id));
-    mine.replaceChildren(el('b', { textContent: `Entendu le ${v.date}` }), el('p', { textContent: v.lieu || 'Lieu non noté' }), play);
+    mine.replaceChildren(el('p', { textContent: `Entendu le ${v.date}` }), el('p', { textContent: v.lieu || 'Lieu non noté' }), play);
     if (v.lat != null) mine.append(map(v.lat, v.lon), el('small', { textContent: 'Touche la carte pour l\'ouvrir dans Plans.' }));
     if (visits.length > 1) mine.append(el('div', { className: 'row' },
       button('<', 'brown', () => { k = (k + visits.length - 1) % visits.length; renderVisit(); }),
-      el('span', { textContent: `${k + 1} / ${visits.length}` }),
+      el('b', { textContent: `${k + 1} / ${visits.length}` }),
       button('>', 'brown', () => { k = (k + 1) % visits.length; renderVisit(); })));
+    if (!mine.hidden) handwrite(mine.querySelectorAll('p'));
   }
   const tabA = button('Portrait', 'blue'), tabB = button('Rencontres', 'plum dim');
-  const show = second => { about.hidden = second; mine.hidden = !second; tabA.classList.toggle('dim', second); tabB.classList.toggle('dim', !second); stopSound(); };
+  const show = second => { about.hidden = second; mine.hidden = !second; tabA.classList.toggle('dim', second); tabB.classList.toggle('dim', !second); stopSound(); handwrite(second ? mine.querySelectorAll('p') : notes()); };
   tabA.onclick = () => show(false); tabB.onclick = () => show(true);
   const w = popup(el('b', { className: 'name', textContent: name }), el('i', { textContent: latin }),
     el('div', { className: 'row' }, tabA, tabB), about, mine);
   renderVisit();
   w.box.append(button('Fermer', 'brown', w.close));
+  handwrite(notes());
 }
 
 // Noter une rencontre : lieu écrit et épingle, tous deux facultatifs
@@ -112,11 +117,35 @@ function meet(bird, sound, done) {
   no.onclick = w.close;
   ok.onclick = async () => {
     ok.disabled = true;
-    const id = `${Date.now()}`, fresh = !found[bird[2]];
+    const id = `${Date.now()}`, fresh = !found[bird[2]], before = progress();
     try { if (sound) await keepSound(id, sound); } catch { alert('Le son n\'a pas pu être gardé sur ce téléphone.'); }
     (found[bird[2]] ||= []).push({ id, date: new Date().toLocaleDateString('fr-FR'), lieu: input.value.trim(), ...spot });
-    saveFound(); renderBook(); w.close(); done(); if (fresh) celebrate(bird);
+    saveFound(); renderBook(); renderGoals(); w.close(); done();
+    const after = progress(), won = GOALS.filter((g, i) => before[i] < g[3] && after[i] >= g[3]);
+    const next = () => { const g = won.shift(); if (g) award(g, next); };
+    if (fresh) celebrate(bird, next); else next();
   };
+}
+
+// Objectifs : calculés à partir des rencontres (l'oiseau d'essai ne compte pas)
+const GOALS = [
+  ['listen', 'Premier chant', 'Ton premier oiseau', 1, m => m.length],
+  ['leaf', 'Le jardin', '5 oiseaux familiers', 5, m => m.filter(([l]) => FICHES[l]).length],
+  ['sun', 'Lève-tôt', 'Un chant avant 8 h', 1, m => m.some(([, v]) => v.some(x => new Date(+x.id).getHours() < 8)) ? 1 : 0],
+  ['pin', 'Explorateur', '3 lieux différents', 3, m => new Set(m.flatMap(([, v]) => v.map(x => x.lieu?.toLowerCase() || (x.lat != null ? `${x.lat.toFixed(2)},${x.lon.toFixed(2)}` : ''))).filter(Boolean)).size],
+  ['wood', 'Toc toc', 'Pic épeiche et pic vert', 2, m => m.filter(([l]) => ['Dendrocopos major', 'Picus viridis'].includes(l)).length],
+];
+const progress = () => { const mine = Object.entries(found).filter(([l]) => l !== TEST[2]); return GOALS.map(g => Math.min(g[3], g[4](mine))); };
+const stamp = (name, won) => el('span', { className: won ? 'stamp won' : 'stamp' }, icon(name, won ? '#a8442f' : '#a99d85'));
+function renderGoals() {
+  const p = progress();
+  $('#goals').replaceChildren(...GOALS.map(([ic, name, text, max], i) => el('div', { className: 'goal' }, stamp(ic, p[i] >= max),
+    el('div', {}, el('b', { textContent: name }), el('small', { textContent: text })), el('em', { textContent: `${p[i]}/${max}` }))));
+}
+function award([ic, name, text], then) {
+  const w = popup(el('b', { className: 'name', textContent: 'Tampon gagné\u00a0!' }), stamp(ic, true), el('b', { textContent: name }), el('p', { textContent: text }));
+  w.box.classList.add('party');
+  w.box.append(button('Super', 'green', () => { w.close(); then?.(); }));
 }
 
 function renderBook() {
@@ -128,6 +157,7 @@ function renderBook() {
     : el('div', { className: 'cell' }, sprite(b[2], true), el('b', { textContent: '???' }))));
 }
 renderBook();
+renderGoals();
 
 document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === btn));
@@ -137,7 +167,7 @@ document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
 });
 $('#reset').onclick = () => {
   const w = popup(el('p', { textContent: 'Effacer tous les oiseaux du carnet\u00a0?' }));
-  w.box.append(button('Effacer', 'plum', () => { for (const k in found) delete found[k]; saveFound(); clearSounds(); renderBook(); w.close(); }), button('Garder', 'green', () => w.close()));
+  w.box.append(button('Effacer', 'plum', () => { for (const k in found) delete found[k]; saveFound(); clearSounds(); renderBook(); renderGoals(); w.close(); }), button('Garder', 'green', () => w.close()));
 };
 
 // Moteur d'écoute
@@ -237,6 +267,8 @@ const robinEntry = () => birds.find(b => b[2] === HERO);
 $('#try-sing').onclick = () => { document.querySelector('[data-tab=listen]').click(); if (busy) return; sing(true); setTimeout(() => { if (!busy && recorder?.state !== 'recording') sing(false); }, 4000); };
 $('#try-new').onclick = () => celebrate(robinEntry());
 $('#try-visit').onclick = () => { fiche(robinEntry(), [{ demo: true, date: '24/12/2026', lieu: 'Jardin du Luxembourg (exemple)', lat: 48.8462, lon: 2.3372 }]); document.querySelector('.veil .plum').click(); };
+$('#try-stamp').onclick = () => award(GOALS[0]);
+$('#try-write').onclick = () => fiche(birds.find(b => b[2] === 'Turdus merula'));
 $('#try-3d').onclick = () => fiche(robinEntry());
 $('#try-all').onclick = () => {
   const list = Object.keys(PORTRAITS).map(l => birds.find(b => b[2] === l)).filter(Boolean);
@@ -261,6 +293,7 @@ $('#gear').onclick = () => {
   listen(test, 'Essayer le son', async () => (await fetch(TEST_SOUND)).arrayBuffer());
   const w = popup(el('b', { className: 'name', textContent: 'Réglages' }),
     ...row('Affichage', [['Jour', false], ['Nuit', true]], 'night'),
-    ...row('Volume des écoutes', [['Doux', 0.3], ['Moyen', 0.6], ['Fort', 1]], 'volume'), test);
+    ...row('Volume des écoutes', [['Doux', 0.3], ['Moyen', 0.6], ['Fort', 1]], 'volume'),
+    ...row('Son du crayon', [['Oui', true], ['Non', false]], 'pencil'), test);
   w.box.append(button('Fermer', 'brown', w.close));
 };
