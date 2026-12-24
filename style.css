@@ -1,0 +1,38 @@
+@font-face{font-family:Px;font-weight:400;src:url(fonts/latin-400.woff2);unicode-range:U+0000-002F,U+003A-00FF,U+2000-206F}
+@font-face{font-family:Px;font-weight:400;src:url(fonts/latin-ext-400.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:Px;font-weight:700;src:url(fonts/latin-700.woff2);unicode-range:U+0000-002F,U+003A-00FF,U+2000-206F}
+@font-face{font-family:Px;font-weight:700;src:url(fonts/latin-ext-700.woff2);unicode-range:U+0100-024F}
+*{box-sizing:border-box;margin:0}
+html{background:#4a3426}
+body{width:390px;margin:0 auto;min-height:100vh;font:18px/1.35 Px,ui-monospace,Menlo,monospace;color:#3b2a1e;
+ background:#f3e6c4 repeating-linear-gradient(transparent 0 27px,#dcc99c 27px 28px)}
+main{padding:calc(16px + env(safe-area-inset-top)) 20px 110px;border-left:10px solid #a8442f;min-height:100vh}
+header{text-align:center;margin-bottom:16px}
+h1{font-size:30px}
+section{display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
+[hidden]{display:none!important}
+.bird{image-rendering:pixelated;width:64px;height:52px;align-self:center}
+.big{width:160px;height:130px}
+button{font:700 20px Px,ui-monospace,Menlo,monospace;padding:14px;border:3px solid #3b2a1e;box-shadow:4px 4px 0 #3b2a1e;color:#fff;background:#7a6654}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #3b2a1e}
+button:disabled{opacity:.5}
+#rec{background:#a8442f;font-size:24px;padding:20px}
+#rec.live{background:#3b2a1e}
+#test{background:#2f6f8f}
+#reset{background:#8a2f5a;margin-top:30px}
+audio{width:100%}
+progress{width:100%;height:16px;accent-color:#4f7a3a}
+.card,.cell{background:#fffaf0;border:3px solid #3b2a1e;padding:10px;overflow-wrap:anywhere}
+.card{display:grid;gap:8px}
+.card i,.cell small{font-size:15px;color:#6d5846}
+.card button{background:#4f7a3a;font-size:18px;padding:10px}
+#none{background:#7a6654}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:390px;display:flex;gap:10px;background:#4a3426;
+ padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;font-size:18px;padding:12px 4px;opacity:.55}
+nav button.on{opacity:1}
+nav button:nth-child(1){background:#a8442f}
+nav button:nth-child(2){background:#4f7a3a}
+nav button:nth-child(3){background:#2f6f8f}
