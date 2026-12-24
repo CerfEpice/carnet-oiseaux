@@ -61,21 +61,21 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=16`;
+  img.src = `birds/${file}.png?v=17`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
 
 // Oiseau vivant : œil et bec repérés sur chaque dessin (x et y de l'œil, début du bec, ligne du bec)
 const FACE = {
-  'Phoenicurus ochruros': [293, 86, 316, 97],
-  'Periparus ater': [297, 93, 320, 102],
-  'Apus apus': [301, 86, 324, 95],
-  'Prunella modularis': [290, 78, 315, 86],
+  'Phoenicurus ochruros': [288, 88, 311, 100],
+  'Periparus ater': [293, 93, 316, 102],
+  'Apus apus': [293, 78, 317, 86],
+  'Prunella modularis': [286, 80, 311, 88],
   'Turdus philomelos': [273, 75, 297, 84],
   'Motacilla alba': [288, 98, 318, 104],
   'Sitta europaea': [269, 108, 297, 115],
-  'Luscinia megarhynchos': [283, 88, 400, 95],
+  'Luscinia megarhynchos': [289, 80, 312, 90],
   'Buteo buteo': [279, 48, 304, 62],
   'Anas platyrhynchos': [279, 52, 298, 80],
   'Chroicocephalus ridibundus': [297, 51, 322, 74],
@@ -103,7 +103,8 @@ function variant(latin, kind) {
       const [R, G, B, A] = g.getImageData(Math.round(ex + (r + 6) * Math.cos(a / 40 * 2 * Math.PI)), Math.round(ey + (r + 6) * Math.sin(a / 40 * 2 * Math.PI)), 1, 1).data;
       if (A) { const k = `${R >> 4},${G >> 4},${B >> 4}`; (seen[k] ||= [0, `rgb(${R},${G},${B})`])[0]++; }
     }
-    g.fillStyle = Object.values(seen).sort((a, b) => b[0] - a[0])[0][1];
+    // l'œil de la sittelle est dans son masque noir
+    g.fillStyle = latin === 'Sitta europaea' ? '#1c1a1f' : Object.values(seen).sort((a, b) => b[0] - a[0])[0][1];
     g.beginPath(); g.arc(ex, ey, r, 0, 2 * Math.PI); g.fill();
     g.fillStyle = '#220802'; g.fillRect(ex - r + 4, ey, r * 2 - 8, 6);
     if (latin === 'Corvus corone' || latin === 'Pica pica' || latin === 'Sylvia atricapilla') { g.fillStyle = '#8a7f8c'; g.fillRect(ex - r + 4, ey + 6, r * 2 - 8, 3); }
@@ -254,7 +255,7 @@ export function turnBird(latin) {
   }
   sheet.onload = () => { paint(); spin = setInterval(() => { if (!touched && canvas.isConnected) { angle++; paint(); } }, 600); };
   sheet.onerror = () => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Image indisponible.' }));
-  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=16`;
+  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=17`;
   canvas.onpointerdown = e => { last = e.clientX; moved = 0; touched = true; canvas.setPointerCapture(e.pointerId); };
   // un cran tous les 30 points de glissement
   canvas.onpointermove = e => {

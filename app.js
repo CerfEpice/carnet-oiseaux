@@ -1,11 +1,11 @@
-import { drawBird, icon, turnBird, perform, blink, PORTRAITS, TURNING, FICHES, LOOKS } from './art.js?v=16';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=16';
-import { handwrite, finishWriting } from './write.js?v=16';
-import { createAlbum } from './album.js?v=16';
-import { SEASONS, MONTHS } from './seasons.js?v=16';
-import { register, isReady, prepare } from './offline.js?v=16';
+import { drawBird, icon, turnBird, perform, blink, PORTRAITS, TURNING, FICHES, LOOKS } from './art.js?v=17';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=17';
+import { handwrite, finishWriting } from './write.js?v=17';
+import { createAlbum } from './album.js?v=17';
+import { SEASONS, MONTHS } from './seasons.js?v=17';
+import { register, isReady, prepare } from './offline.js?v=17';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=16';
+const TEST_SOUND = 'test.mp3?v=17';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
