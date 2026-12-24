@@ -32,7 +32,7 @@ export const PORTRAITS = {
   'Sturnus vulgaris': mk('#3d3550', '#2f4a45', '#3a3346', '#4a4034', '#45365a', '#33443f', '#3a322c', '#e6c13a', '#b5655a'),
   'Dendrocopos major': mk(N, W, N, W, W, '#d5362c', N, '#555', '#666'),
   'Picus viridis': mk('#d5362c', N, '#6f8f35', '#5c7a2c', '#b9c99a', '#cfd9b0', '#d6c43a', '#666', '#777'),
-  'Troglodytes troglodytes': mk('#7a5230', '#c9a37a', '#7a5230', '#5f3f24', '#b08a63', '#a8845f', '#5f3f24', '#5a4030', '#8a6a4a', 'dressee'),
+  'Nannus troglodytes': mk('#7a5230', '#c9a37a', '#7a5230', '#5f3f24', '#b08a63', '#a8845f', '#5f3f24', '#5a4030', '#8a6a4a', 'dressee'),
   'Sylvia atricapilla': mk(N, '#a9aaa8', '#6f7470', '#5d615e', '#a9aaa8', '#c6c6c2', '#55595a', '#555', '#666'),
   'Chloris chloris': mk('#8fa83a', '#a9bc45', '#7f9636', '#e4cf2f', '#a9bc45', '#c3c96a', '#5b5a40', '#e3c4a5', '#c08a70'),
   'Carduelis carduelis': mk(N, '#d5362c', '#a9794a', '#f0cf2a', W, W, N, '#efd9c0', '#c59a85'),
@@ -46,7 +46,7 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=10`;
+  img.src = `birds/${file}.png?v=11`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
@@ -115,7 +115,7 @@ export const FICHES = {
   'Sturnus vulgaris': ['21 cm', 'Villes, pelouses, vergers.', 'Babil grinçant plein d\'imitations.'],
   'Dendrocopos major': ['23 cm', 'Forêts et parcs arborés.', 'Un « kik » sec et des tambourinages brefs.'],
   'Picus viridis': ['33 cm', 'Vergers, parcs, pelouses.', 'Un grand éclat de rire.'],
-  'Troglodytes troglodytes': ['10 cm', 'Buissons et tas de bois.', 'Chant très puissant avec des trilles.'],
+  'Nannus troglodytes': ['10 cm', 'Buissons et tas de bois.', 'Chant très puissant avec des trilles.'],
   'Sylvia atricapilla': ['14 cm', 'Bois, haies, jardins.', 'Gazouillis qui finit en flûte claire.'],
   'Chloris chloris': ['15 cm', 'Jardins, parcs, haies.', 'Trilles et un long « djuiii » nasal.'],
   'Carduelis carduelis': ['12 cm', 'Friches, vergers, jardins.', 'Babil vif et tintant.'],
@@ -123,58 +123,52 @@ export const FICHES = {
   'Hirundo rustica': ['19 cm', 'Fermes et campagne, à la belle saison.', 'Gazouillis continu avec un grincement.'],
 };
 
-export const LOOKS = {"Erithacus rubecula": "Rond, face et poitrine orange.", "Turdus merula": "Mâle noir au bec orange, femelle brune.", "Parus major": "Tête noire, joues blanches, ventre jaune barré de noir.", "Cyanistes caeruleus": "Calotte bleue, ventre jaune.", "Passer domesticus": "Brun et trapu ; le mâle a une bavette noire.", "Fringilla coelebs": "Mâle à poitrine rosée et calotte bleu-gris.", "Columba palumbus": "Gros pigeon gris avec une tache blanche au cou.", "Streptopelia decaocto": "Beige clair, fin collier noir.", "Corvus corone": "Entièrement noire, bec épais.", "Pica pica": "Noire et blanche, longue queue à reflets.", "Garrulus glandarius": "Brun rosé, aile à miroir bleu.", "Sturnus vulgaris": "Noir à reflets, piqueté en hiver.", "Dendrocopos major": "Noir et blanc, bas-ventre rouge.", "Picus viridis": "Vert, calotte rouge, croupion jaune.", "Troglodytes troglodytes": "Minuscule boule brune, queue dressée.", "Sylvia atricapilla": "Grise ; calotte noire (mâle) ou rousse (femelle).", "Chloris chloris": "Vert olive, barre jaune sur l'aile.", "Carduelis carduelis": "Face rouge, large bande jaune sur l'aile.", "Phylloscopus collybita": "Petit, brun olive, sans cesse en mouvement.", "Hirundo rustica": "Dos bleu nuit, gorge rousse, queue fourchue."};
+export const LOOKS = {"Erithacus rubecula": "Rond, face et poitrine orange.", "Turdus merula": "Mâle noir au bec orange, femelle brune.", "Parus major": "Tête noire, joues blanches, ventre jaune barré de noir.", "Cyanistes caeruleus": "Calotte bleue, ventre jaune.", "Passer domesticus": "Brun et trapu ; le mâle a une bavette noire.", "Fringilla coelebs": "Mâle à poitrine rosée et calotte bleu-gris.", "Columba palumbus": "Gros pigeon gris avec une tache blanche au cou.", "Streptopelia decaocto": "Beige clair, fin collier noir.", "Corvus corone": "Entièrement noire, bec épais.", "Pica pica": "Noire et blanche, longue queue à reflets.", "Garrulus glandarius": "Brun rosé, aile à miroir bleu.", "Sturnus vulgaris": "Noir à reflets, piqueté en hiver.", "Dendrocopos major": "Noir et blanc, bas-ventre rouge.", "Picus viridis": "Vert, calotte rouge, croupion jaune.", "Nannus troglodytes": "Minuscule boule brune, queue dressée.", "Sylvia atricapilla": "Grise ; calotte noire (mâle) ou rousse (femelle).", "Chloris chloris": "Vert olive, barre jaune sur l'aile.", "Carduelis carduelis": "Face rouge, large bande jaune sur l'aile.", "Phylloscopus collybita": "Petit, brun olive, sans cesse en mouvement.", "Hirundo rustica": "Dos bleu nuit, gorge rousse, queue fourchue."};
 
-// Rouge-gorge en petits cubes
-function voxels() {
-  const list = [], inside = (x, y, z, cx, cy, cz, rx, ry, rz) => ((x-cx)/rx)**2 + ((y-cy)/ry)**2 + ((z-cz)/rz)**2 <= 1;
-  for (let x = -9; x <= 9; x++) for (let y = -8; y <= 9; y++) for (let z = -5; z <= 5; z++) {
-    const body = inside(x, y, z, 0, 0, 0, 5.6, 4.6, 4.4), head = inside(x, y, z, 3, 4.5, 0, 3.6, 3.4, 3.4);
-    let col = null;
-    if (body || head) {
-      col = '#8a6a45';
-      if (x >= 2 && y >= -1 && y <= 5) col = '#e0702f';
-      if (y < -1 && x > -3) col = '#efe3cc';
-      if (body && Math.abs(z) >= 3 && x < 2 && y >= -2 && y <= 2) col = '#6b5034';
-      if (head && x === 5 && y === 5 && Math.abs(z) >= 2) col = '#111111';
-    }
-    if (!col && x >= 7 && x <= 8 && y === 4 && z === 0) col = '#d9a520';
-    if (!col && x <= -5 && x >= -9 && y === Math.round(-x / 3) - 1 && Math.abs(z) <= 1) col = '#6b5034';
-    if (!col && Math.abs(z) === 2 && ((x === 0 && y <= -5 && y >= -7) || (y === -8 && x >= 0 && x <= 2))) col = '#b07a2a';
-    if (col) list.push([x, y, z, col]);
-  }
-  return list;
-}
-const FACES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-export function robin3d() {
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 120; canvas.className = 'volume';
-  const g = canvas.getContext('2d'), cubes = voxels(), used = new Set(cubes.map(v => v.slice(0, 3).join()));
-  const faces = [];
-  cubes.forEach(([x, y, z, col]) => FACES.forEach(n => {
-    if (used.has([x + n[0], y + n[1], z + n[2]].join())) return;
-    const [u, v] = [0, 1, 2].filter(i => !n[i]);
-    const pts = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a, b]) => { const p = [x + n[0]/2, y + n[1]/2, z + n[2]/2]; p[u] += a/2; p[v] += b/2; return p; });
-    faces.push({ n, pts, col: [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)) });
-  }));
-  let yaw = -0.6, drag = null, touched = false;
-  const tilt = 0.32, S = 5.4;
+// Modèle 3D : des cubes reconstruits d'après le profil, la face et le dos (birds/3d/*.json)
+export function model3d(latin) {
+  const canvas = document.createElement('canvas'); canvas.width = 360; canvas.height = 320; canvas.className = 'volume';
+  const g = canvas.getContext('2d');
+  const NORMALS = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
+  let faces = [], scale = 7, yaw = -0.6, drag = null, touched = false, spin;
+  const tilt = 0.28;
   function paint() {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
     const turn = ([x, y, z]) => { const X = x*cy + z*sy, Z = -x*sy + z*cy; return [X, y*ct - Z*st, y*st + Z*ct]; };
-    g.clearRect(0, 0, 120, 120);
-    faces.map(f => ({ f, n: turn(f.n), q: f.pts.map(turn) })).filter(o => o.n[2] > 0.01)
-      .sort((a, b) => a.q.reduce((s, p) => s + p[2], 0) - b.q.reduce((s, p) => s + p[2], 0))
-      .forEach(({ f, n, q }) => {
-        const light = 0.62 + 0.38 * Math.max(0, n[0]*-0.3 + n[1]*0.7 + n[2]*0.65);
-        g.fillStyle = g.strokeStyle = `rgb(${f.col.map(c => Math.min(255, c * light) | 0).join()})`;
-        g.beginPath(); q.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](60 + p[0]*S, 62 - p[1]*S)); g.closePath(); g.fill(); g.stroke();
-      });
+    const normals = NORMALS.map(turn);
+    g.clearRect(0, 0, 360, 320);
+    const seen = [];
+    for (const f of faces) {
+      if (normals[f.d][2] <= 0.01) continue;
+      seen.push([f, turn(f.mid)[2]]);
+    }
+    seen.sort((a, b) => a[1] - b[1]);
+    const shade = normals.map(n => 0.86 + 0.14 * Math.max(0, n[0]*-0.3 + n[1]*0.7 + n[2]*0.65));
+    for (const [f] of seen) {
+      g.fillStyle = g.strokeStyle = f.col[f.d] ||= `rgb(${f.rgb.map(c => Math.min(255, c * shade[f.d]) | 0).join()})`;
+      g.beginPath();
+      f.pts.forEach((p, i) => { const q = turn(p); g[i ? 'lineTo' : 'moveTo'](180 + q[0]*scale, 160 - q[1]*scale); });
+      g.closePath(); g.fill(); g.stroke();
+    }
   }
+  // l'éclairage dépend de l'angle : on oublie les couleurs calculées à chaque rotation
+  const rotate = by => { yaw += by; for (const f of faces) f.col.length = 0; paint(); };
+  fetch(`birds/3d/${latin.toLowerCase().replace(' ', '-')}.json?v=11`).then(r => r.json()).then(m => {
+    const colors = m.p.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+    for (let k = 0; k < m.f.length; k += 5) {
+      const [x, y, z, d, c] = m.f.slice(k, k + 5), n = NORMALS[d];
+      const at = [x + .5 - m.w/2, m.h/2 - y - .5, z + .5 - m.d/2], mid = at.map((v, i) => v + n[i]/2);
+      const [u, v] = [0, 1, 2].filter(i => !n[i]);
+      const pts = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a, b]) => { const p = [...mid]; p[u] += a/2; p[v] += b/2; return p; });
+      faces.push({ d, mid, pts, rgb: colors[c], col: [] });
+    }
+    scale = Math.min(350 / Math.hypot(m.w, m.d), 300 / (m.h + Math.hypot(m.w, m.d) * .28));
+    paint();
+    spin = setInterval(() => { if (!touched && canvas.isConnected) rotate(0.09); }, 90);
+  }).catch(() => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Modèle 3D indisponible.' })));
   canvas.onpointerdown = e => { drag = e.clientX; touched = true; canvas.setPointerCapture(e.pointerId); };
-  canvas.onpointermove = e => { if (drag != null) { yaw += (e.clientX - drag) * 0.02; drag = e.clientX; paint(); } };
+  canvas.onpointermove = e => { if (drag != null) { rotate((e.clientX - drag) * 0.02); drag = e.clientX; } };
   canvas.onpointerup = canvas.onpointercancel = () => drag = null;
-  paint();
-  const spin = setInterval(() => { if (touched || !canvas.isConnected) return; yaw += 0.08; paint(); }, 80);
   canvas.stop = () => clearInterval(spin);
   return canvas;
 }

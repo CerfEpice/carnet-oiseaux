@@ -1,5 +1,5 @@
 // Le classeur : couverture, anneaux, une page par oiseau, CD du chant, déco et timbres
-import { icon } from './art.js?v=10';
+import { icon } from './art.js?v=11';
 const KEY = 'carnet-deco';
 const COLORS = { r: '#a8442f', g: '#4f7a3a', b: '#2f6f8f', y: '#e0ac2b', p: '#d9819b', w: '#fff6e0', k: '#3b2a1e', n: '#8a5a32' };
 const STICKERS = {
