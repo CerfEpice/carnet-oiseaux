@@ -57,7 +57,7 @@ function analyse(pcm) {
     worker.onerror = () => fail('Le moteur a planté. Réessaie.');
     worker.onmessage = ({ data }) => {
       if (data.error) return fail('Erreur : ' + data.error);
-      if (data.loading != null) { status(`Je charge l'oreille (une seule fois) : ${Math.round(data.loading * 100)} %`); bar(data.loading); }
+      if (data.loading != null) { status(`Je charge l'oreille\u00a0: ${Math.round(data.loading * 100)}\u00a0%`); bar(data.loading); }
       if (data.progress != null) { status('J\'écoute attentivement...'); bar(data.progress); }
       if (data.results) show(data.results);
     };
@@ -69,21 +69,15 @@ function show(results) {
   setBusy(false); bar(null);
   const box = $('#results');
   if (!results.length) return status('Je n\'ai reconnu aucun oiseau. Rapproche-toi et réessaie.');
-  status('Lequel as-tu entendu ?');
-  box.replaceChildren(...results.map(([i, score]) => {
-    const b = pool[i];
-    const ok = el('button', { textContent: 'C\'est lui !' });
-    ok.onclick = () => {
-      found[b[2]] ||= new Date().toLocaleDateString('fr-FR');
-      save(); renderBook(); box.replaceChildren(); status(`${b[1]} est dans ton carnet !`);
-    };
-    return el('div', { className: 'card' }, el('b', { textContent: b[1] }), el('i', { textContent: b[2] }),
-      el('span', { textContent: `Confiance : ${Math.round(score * 100)} %` }), ok);
-  }));
-  const none = el('button', { id: 'none', textContent: 'Aucun des trois' });
-  if (results.length < 3) none.textContent = 'Ce n\'est pas ça';
-  none.onclick = () => { box.replaceChildren(); status('Rien d\'ajouté. On réessaie quand tu veux.'); };
-  box.append(none);
+  const [i, score] = results[0], bird = pool[i];
+  status(score >= 0.6 ? 'J\'ai trouvé\u00a0!' : 'Je ne suis pas sûr, mais je pense à\u00a0:');
+  const add = el('button', { textContent: 'Ajouter à mon carnet' });
+  add.onclick = () => {
+    found[bird[2]] ||= new Date().toLocaleDateString('fr-FR');
+    save(); renderBook(); add.disabled = true; add.textContent = 'Dans ton carnet';
+  };
+  box.replaceChildren(el('div', { className: 'card' }, el('b', { className: 'name', textContent: bird[1] }),
+    el('i', { textContent: bird[2] }), el('span', { textContent: `Confiance\u00a0: ${Math.round(score * 100)}\u00a0%` }), add));
 }
 
 // Son -> mono 32 kHz
@@ -126,8 +120,8 @@ $('#rec').onclick = async () => {
   $('#rec').disabled = false; $('#test').disabled = true;
   $('#rec').textContent = 'Arrêter'; $('#rec').classList.add('live');
   let s = 0;
-  status('J\'enregistre : 0 s');
-  timer = setInterval(() => { status(`J'enregistre : ${++s} s`); if (s >= MAX_SECONDS) recorder.stop(); }, 1000);
+  status('J\'enregistre\u00a0: 0\u00a0s');
+  timer = setInterval(() => { status(`J'enregistre\u00a0: ${++s}\u00a0s`); if (s >= MAX_SECONDS) recorder.stop(); }, 1000);
 };
 
 $('#test').onclick = async () => {
