@@ -1,6 +1,6 @@
 // Le classeur : couverture, anneaux, une page par oiseau, CD du chant, déco et timbres
-import { icon, perform } from './art.js?v=14';
-import { DECOR, MONTHS } from './seasons.js?v=14';
+import { icon, perform } from './art.js?v=15';
+import { DECOR, MONTHS } from './seasons.js?v=15';
 const KEY = 'carnet-deco';
 const COLORS = { r: '#a8442f', g: '#4f7a3a', b: '#2f6f8f', y: '#e0ac2b', p: '#d9819b', w: '#fff6e0', k: '#3b2a1e', n: '#8a5a32' };
 const STICKERS = {
@@ -82,7 +82,7 @@ function sample() {
   return c;
 }
 
-export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, button, loadSound, playSound, stopSound }) {
+export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, button, loadSound, playSound, stopSound, decorating }) {
   let saved = read(), demo, demoDeco, month, still, page = 0, editing = false, picked, family = 'Nature';
   const list = () => demo || [...extra, ...birds].filter(b => found[b[2]]).map(b => [b, found[b[2]]]);
   const items = latin => (demo ? demoDeco : saved)[latin] ||= [];
@@ -250,7 +250,9 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
   }
 
   function setEditing(on) {
+    const was = editing;
     editing = on; picked = null;
+    if (!demo && was !== on) decorating(on);
     document.body.classList.toggle('decorating', on);
     render();
   }

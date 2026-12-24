@@ -1,11 +1,11 @@
-import { drawBird, icon, turnBird, perform, blink, PORTRAITS, FICHES, LOOKS } from './art.js?v=14';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=14';
-import { handwrite, finishWriting } from './write.js?v=14';
-import { createAlbum } from './album.js?v=14';
-import { SEASONS, MONTHS } from './seasons.js?v=14';
-import { register, isReady, prepare } from './offline.js?v=14';
+import { drawBird, icon, turnBird, perform, blink, PORTRAITS, FICHES, LOOKS } from './art.js?v=15';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=15';
+import { handwrite, finishWriting } from './write.js?v=15';
+import { createAlbum } from './album.js?v=15';
+import { SEASONS, MONTHS } from './seasons.js?v=15';
+import { register, isReady, prepare } from './offline.js?v=15';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=14';
+const TEST_SOUND = 'test.mp3?v=15';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
@@ -135,26 +135,64 @@ function meet(bird, sound, done) {
     try { if (sound) await keepSound(id, sound); } catch { alert('Le son n\'a pas pu être gardé sur ce téléphone.'); }
     (found[bird[2]] ||= []).push({ id, date: new Date().toLocaleDateString('fr-FR'), lieu: input.value.trim(), ...spot });
     saveFound(); renderBook(); renderGoals(); w.close(); done();
-    const after = progress(), won = GOALS.filter((g, i) => before[i] < g[3] && after[i] >= g[3]);
-    const next = () => { const g = won.shift(); if (g) award(g, next); };
-    if (fresh) celebrate(bird, next); else next();
+    const won = wonSince(before);
+    if (fresh) celebrate(bird, () => awardAll(won)); else awardAll(won);
   };
 }
 
 // Objectifs : calculés à partir des rencontres (l'oiseau d'essai ne compte pas)
+const visitsOf = m => m.flatMap(([, v]) => v);
+const when = v => new Date(+v.id);
+const day = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const has = (m, ...latins) => m.filter(([l]) => latins.includes(l)).length;
+const any = (m, test) => visitsOf(m).some(v => test(when(v))) ? 1 : 0;
+// Jours d'affilée : la série en cours, ou la meilleure si elle a déjà atteint le but
+function streak(m, max) {
+  const days = [...new Set(visitsOf(m).map(v => day(when(v))))].sort((a, b) => a - b);
+  let run = 0, best = 0;
+  days.forEach((d, i) => { run = i && d === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+  return best >= max ? max : days.length && day(new Date()) - days.at(-1) <= 1 ? run : 0;
+}
+const decorated = () => { try { return Object.values(JSON.parse(localStorage.getItem('carnet-deco')) || {}).some(a => a.length) ? 1 : 0; } catch { return 0; } };
 const GOALS = [
+  // Oiseaux
   ['listen', 'Premier chant', 'Ton premier oiseau', 1, m => m.length],
   ['leaf', 'Le jardin', '5 oiseaux familiers', 5, m => m.filter(([l]) => FICHES[l]).length],
-  ['sun', 'Lève-tôt', 'Un chant avant 8 h', 1, m => m.some(([, v]) => v.some(x => new Date(+x.id).getHours() < 8)) ? 1 : 0],
-  ['pin', 'Explorateur', '3 lieux différents', 3, m => new Set(m.flatMap(([, v]) => v.map(x => x.lieu?.toLowerCase() || (x.lat != null ? `${x.lat.toFixed(2)},${x.lon.toFixed(2)}` : ''))).filter(Boolean)).size],
-  ['wood', 'Toc toc', 'Pic épeiche et pic vert', 2, m => m.filter(([l]) => ['Dendrocopos major', 'Picus viridis'].includes(l)).length],
+  ['ten', 'Collectionneur', '10 espèces', 10, m => m.length],
+  ['crown', 'Les vingt', 'Tous les illustrés', 20, m => m.filter(([l]) => PORTRAITS[l]).length],
+  ['wood', 'Toc toc', 'Pic épeiche et pic vert', 2, m => has(m, 'Dendrocopos major', 'Picus viridis')],
+  ['duo', 'Famille mésange', 'La bleue et la charbonnière', 2, m => has(m, 'Parus major', 'Cyanistes caeruleus')],
+  // Moments
+  ['sun', 'Lève-tôt', 'Un chant avant 8 h', 1, m => any(m, d => d.getHours() < 8)],
+  ['moon', 'Oiseau de nuit', 'Un chant après 21 h', 1, m => any(m, d => d.getHours() >= 21)],
+  ['wing', 'Beaux jours', 'Hirondelle ou pouillot', 1, m => has(m, 'Hirundo rustica', 'Phylloscopus collybita') ? 1 : 0],
+  ['snow', 'Courage d\'hiver', 'Un rougegorge en hiver', 1, m => any(m.filter(([l]) => l === HERO), d => [11, 0, 1].includes(d.getMonth()))],
+  ['seasons', 'Quatre saisons', 'Un chant par saison', 4, m => new Set(visitsOf(m).map(v => Math.floor((when(v).getMonth() + 1) % 12 / 3))).size],
+  ['choir', 'Grand chœur', '3 espèces le même jour', 3, m => {
+    const days = {};
+    for (const [l, v] of m) for (const x of v) (days[day(when(x))] ||= new Set()).add(l);
+    return Math.max(0, ...Object.values(days).map(s => s.size));
+  }],
+  // Habitudes
+  ['pin', 'Explorateur', '3 lieux différents', 3, m => new Set(visitsOf(m).map(x => x.lieu?.toLowerCase() || (x.lat != null ? `${x.lat.toFixed(2)},${x.lon.toFixed(2)}` : '')).filter(Boolean)).size],
+  ['talk', 'Le bavard', 'Le même oiseau 5 fois', 5, m => Math.max(0, ...m.map(([, v]) => v.length))],
+  ['brush', 'Artiste', 'Décorer une page', 1, decorated],
+  ['flame', 'Petite série', '3 jours d\'affilée', 3, m => streak(m, 3)],
+  ['cal', 'Belle semaine', '7 jours d\'affilée', 7, m => streak(m, 7)],
+  ['cup', 'Grande série', '30 jours d\'affilée', 30, m => streak(m, 30)],
 ];
+const GROUPS = [['Oiseaux', 'green'], ['Moments', 'blue'], ['Habitudes', 'plum']];
 const progress = () => { const mine = Object.entries(found).filter(([l]) => l !== TEST[2]); return GOALS.map(g => Math.min(g[3], g[4](mine))); };
+const wonSince = before => { const after = progress(); return GOALS.filter((g, i) => before[i] < g[3] && after[i] >= g[3]); };
+const awardAll = won => { const g = won.shift(); if (g) award(g, () => awardAll(won)); };
 const stamp = (name, won) => el('span', { className: won ? 'stamp won' : 'stamp' }, icon(name, won ? '#a8442f' : '#a99d85'));
+let group = 0;
 function renderGoals() {
   const p = progress();
-  $('#goals').replaceChildren(...GOALS.map(([ic, name, text, max], i) => el('div', { className: 'goal' }, stamp(ic, p[i] >= max),
-    el('div', {}, el('b', { textContent: name }), el('small', { textContent: text })), el('em', { textContent: `${p[i]}/${max}` }))));
+  $('#goals').replaceChildren(
+    el('div', { className: 'row goal-tabs' }, ...GROUPS.map(([label, color], i) => button(label, i === group ? color : `${color} dim`, () => { group = i; renderGoals(); }))),
+    ...GOALS.map(([ic, name, text, max], i) => el('div', { className: 'goal' }, stamp(ic, p[i] >= max),
+      el('div', {}, el('b', { textContent: name }), el('small', { textContent: text })), el('em', { textContent: `${p[i]}/${max}` }))).slice(group * 6, group * 6 + 6));
 }
 function award([ic, name, text], then) {
   const w = popup(el('b', { className: 'name', textContent: 'Tampon gagné\u00a0!' }), stamp(ic, true), el('b', { textContent: name }), el('p', { textContent: text }));
@@ -162,7 +200,10 @@ function award([ic, name, text], then) {
   w.box.append(button('Super', 'green', () => { w.close(); then?.(); }));
 }
 
-const album = createAlbum({ root: $('#book'), found, birds, extra: [TEST], sprite, fiche, popup, button, playSound, stopSound,
+let beforeDeco;
+const album = createAlbum({ decorating: on => {
+    if (on) beforeDeco = progress(); else { renderGoals(); if (beforeDeco) awardAll(wonSince(beforeDeco)); beforeDeco = null; }
+  }, root: $('#book'), found, birds, extra: [TEST], sprite, fiche, popup, button, playSound, stopSound,
   loadSound: async v => v.demo ? (await fetch(TEST_SOUND)).arrayBuffer() : getSound(v.id) });
 function renderBook() {
   $('#count').textContent = `${Object.keys(found).filter(l => l !== TEST[2]).length} / ${birds.length} oiseaux`;
@@ -320,7 +361,10 @@ const robinEntry = () => birds.find(b => b[2] === HERO);
 $('#try-sing').onclick = () => { document.querySelector('[data-tab=listen]').click(); if (busy) return; sing(true); setTimeout(() => { if (!busy && recorder?.state !== 'recording') sing(false); }, 4000); };
 $('#try-new').onclick = () => celebrate(robinEntry());
 $('#try-visit').onclick = () => { fiche(robinEntry(), [{ demo: true, date: '24/12/2026', lieu: 'Jardin du Luxembourg (exemple)', lat: 48.8462, lon: 2.3372 }]); document.querySelector('.veil .plum').click(); };
-$('#try-stamp').onclick = () => award(GOALS[0]);
+$('#try-stamp').onclick = () => {
+  const w = popup(el('b', { className: 'name', textContent: 'Les tampons' }), el('div', { className: 'gallery' },
+    ...GOALS.map(g => el('button', { className: 'cell', onclick: () => award(g) }, stamp(g[0], true), el('b', { textContent: g[1] })))));
+};
 $('#try-write').onclick = () => fiche(birds.find(b => b[2] === 'Turdus merula'));
 const demoPages = () => [['Erithacus rubecula', 'Jardin du Luxembourg'], ['Turdus merula', 'Parc de Sceaux']]
   .map(([latin, lieu]) => [birds.find(b => b[2] === latin), [{ demo: true, date: '24/12/2026', lieu: `${lieu} (exemple)` }]]);

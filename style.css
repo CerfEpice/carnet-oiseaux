@@ -234,3 +234,13 @@ nav button{font-size:13px;padding-left:2px;padding-right:2px}
 .window .winhead .back{font-size:14px;padding:9px 6px}
 .party .winhead{display:block}.party .back{display:none}
 .window button.cell{font-size:14px;padding:8px 2px;overflow-wrap:normal}
+#goals{gap:8px}
+.goal-tabs button{font-size:15px;padding:9px 2px}
+.goal{padding:6px 10px;min-height:66px}
+.goal b{font-size:16px}
+.gallery .cell .stamp{width:52px;height:52px}
+#goals{gap:6px}
+#goals .goal{padding:3px 10px;min-height:60px;border-width:3px}
+#goals .goal>.stamp{width:44px;height:44px}
+#goals .goal .stamp .icon{width:27px;height:27px}
+#goals .goal small{font-size:19px;line-height:1}

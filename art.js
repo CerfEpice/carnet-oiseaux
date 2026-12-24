@@ -46,7 +46,7 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=14`;
+  img.src = `birds/${file}.png?v=15`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
@@ -142,6 +142,19 @@ export function drawBird(canvas, latin, { mystery = false, open = false, blink =
 
 // Petites icônes 9x9
 const ICONS = {
+  moon: ['...xxx...','..xxx....','.xxx.....','.xx......','.xx......','.xxx.....','..xxx..x.','...xxxx..','.........'],
+  duo: ['.........','.xx...xx.','xxxx.xxxx','xxxx.xxxx','.xx...xx.','.xx...xx.','.x.....x.','.........','.........'],
+  talk: ['.xxxxxxx.','x.......x','x.x.x.x.x','x.......x','.xxx.xxx.','...x.x...','...xx....','...x.....','.........'],
+  wing: ['.........','x.......x','xx.....xx','.xxx.xxx.','..xxxxx..','...xxx...','...x.x...','..x...x..','.........'],
+  seasons: ['...xxx...','..xxxxx..','.x.xxx.x.','xxx.x.xxx','xxxx.xxxx','xxx.x.xxx','.x.xxx.x.','..xxxxx..','...xxx...'],
+  choir: ['.........','..xxxxxx.','..x....x.','..x....x.','..x....x.','.xx...xx.','xxx..xxx.','.x....x..','.........'],
+  snow: ['....x....','.x..x..x.','..x.x.x..','...xxx...','xxxx.xxxx','...xxx...','..x.x.x..','.x..x..x.','....x....'],
+  ten: ['.........','.x..xxxx.','xx..x..x.','.x..x..x.','.x..x..x.','.x..x..x.','xxx.xxxx.','.........','.........'],
+  crown: ['.........','x...x...x','xx.xxx.xx','xxxxxxxxx','x.xxxxx.x','xxxxxxxxx','xxxxxxxxx','.........','.........'],
+  brush: ['.......xx','......xxx','.....xxx.','....xxx..','...xxx...','..xx.....','.xxx.....','xxxx.....','xx.......'],
+  flame: ['....x....','...xx....','...xxx.x.','.x.xxxxx.','.xxxx.xx.','xxxx..xxx','xxx....xx','.xx...xx.','..xxxxx..'],
+  cal: ['.x.....x.','xxxxxxxxx','x.......x','xxxxxxxxx','x.x.x.x.x','x.......x','x.x.x.x.x','x.......x','xxxxxxxxx'],
+  cup: ['xxxxxxxxx','x.xxxxx.x','x.xxxxx.x','.xxxxxxx.','...xxx...','....x....','....x....','..xxxxx..','.xxxxxxx.'],
   goals: ['...xxx...','..x...x..','.x..x..x.','x..xxx..x','x.xxxxx.x','x..xxx..x','.x.x.x.x.','..x...x..','...xxx...'],
   sun: ['....x....','.x.....x.','...xxx...','..xxxxx..','x.xxxxx.x','..xxxxx..','...xxx...','.x.....x.','....x....'],
   leaf: ['......xxx','....xxxxx','..xxxxxxx','.xxxx.xx.','.xxx.xxx.','.xx.xxx..','.x.xxx...','.xxx.....','x........'],
@@ -202,7 +215,7 @@ export function turnBird(latin) {
   }
   sheet.onload = () => { paint(); spin = setInterval(() => { if (!touched && canvas.isConnected) { angle++; paint(); } }, 600); };
   sheet.onerror = () => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Image indisponible.' }));
-  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=14`;
+  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=15`;
   canvas.onpointerdown = e => { last = e.clientX; moved = 0; touched = true; canvas.setPointerCapture(e.pointerId); };
   // un cran tous les 30 points de glissement
   canvas.onpointermove = e => {
