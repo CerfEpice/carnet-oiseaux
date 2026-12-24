@@ -68,7 +68,7 @@ function fiche(bird, visits = found[bird[2]] || []) {
   const about = el('div', { className: 'page' }), mine = el('div', { className: 'page', hidden: true });
   about.append(latin === HERO ? robin3d() : sprite(latin));
   if (latin === HERO) about.append(el('small', { textContent: 'Fais-le tourner avec ton doigt.' }));
-  if (f) about.append(el('p', { textContent: LOOKS[latin] }), el('p', { textContent: `Taille\u00a0: ${f[0]}. Où\u00a0: ${f[1]}` }), el('p', { textContent: f[2] }));
+  if (f) about.append(el('p', { textContent: LOOKS[latin] }), el('p', { textContent: `Taille\u00a0: ${f[0].replace(' ', '\u00a0')}` }), el('p', { textContent: `Où\u00a0: ${f[1]}` }), el('p', { textContent: f[2] }));
   else about.append(el('p', { textContent: 'Sa description est encore à écrire.' }));
   about.append(el('a', { textContent: 'Autres chants (xeno-canto)', target: '_blank', rel: 'noopener', href: `https://xeno-canto.org/species/${latin.replace(/ /g, '-')}` }));
 
