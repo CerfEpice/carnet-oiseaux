@@ -1,6 +1,6 @@
 // Le classeur : couverture, anneaux, une page par oiseau, CD du chant, déco et timbres
-import { icon, perform } from './art.js?v=18';
-import { DECOR, MONTHS } from './seasons.js?v=18';
+import { icon, perform } from './art.js?v=19';
+import { DECOR, MONTHS } from './seasons.js?v=19';
 const KEY = 'carnet-deco';
 const COLORS = { r: '#a8442f', g: '#4f7a3a', b: '#2f6f8f', y: '#e0ac2b', p: '#d9819b', w: '#fff6e0', k: '#3b2a1e', n: '#8a5a32' };
 const STICKERS = {
@@ -152,7 +152,8 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
     const leaf = el('div', { className: 'leaf' });
     leaf.append(...corners(0).slice(0, 2));
     leaf.append(el('b', { className: 'title', textContent: name }),
-      el('div', { className: 'portrait', onclick: () => { if (!editing) fiche(bird, visits); } }, sprite(latin), el('small', { textContent: 'Voir la fiche' })));
+      el('div', { className: 'portrait', onclick: () => { if (!editing) fiche(bird, visits); } }, sprite(latin)),
+      el('button', { className: 'to-fiche', ariaLabel: 'Voir la fiche', onclick: () => { if (!editing) fiche(bird, visits); } }, icon('fiche', '#fff6e0')));
     const cd = el('button', { className: 'cd' }, disc(), el('small', { textContent: 'Écouter' })), label = cd.querySelector('small');
     cd.onclick = async () => {
       if (editing) return;
@@ -186,6 +187,9 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
     if (!direction || !old) stage.replaceChildren(next);
     else if (direction > 0) { stage.prepend(next); old.classList.add('turning', 'out'); old.onanimationend = () => old.remove(); }
     else { stage.append(next); next.classList.add('in'); next.onanimationend = () => { next.classList.remove('in'); old.remove(); }; }
+    // un nom long rétrécit pour tenir sur une ligne à côté du bouton
+    const title = next.querySelector('.title');
+    if (title) for (let s = 23; s > 12 && title.scrollWidth > title.clientWidth; s--) title.style.fontSize = `${s - 1}px`;
     stage.classList.toggle('open', page > 0);
     controls();
   }

@@ -61,7 +61,7 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=18`;
+  img.src = `birds/${file}.png?v=19`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
@@ -170,6 +170,7 @@ export function drawBird(canvas, latin, { mystery = false, open = false, blink =
 
 // Petites icônes 9x9
 const ICONS = {
+  fiche: ['.........', '.xxxxxxx.', '.x.....x.', '.x.xxx.x.', '.x.....x.', '.x.xxx.x.', '.x.....x.', '.xxxxxxx.', '.........'],
   moon: ['...xxx...','..xxx....','.xxx.....','.xx......','.xx......','.xxx.....','..xxx..x.','...xxxx..','.........'],
   duo: ['.........','.xx...xx.','xxxx.xxxx','xxxx.xxxx','.xx...xx.','.xx...xx.','.x.....x.','.........','.........'],
   talk: ['.xxxxxxx.','x.......x','x.x.x.x.x','x.......x','.xxx.xxx.','...x.x...','...xx....','...x.....','.........'],
@@ -255,7 +256,7 @@ export function turnBird(latin) {
   }
   sheet.onload = () => { paint(); spin = setInterval(() => { if (!touched && canvas.isConnected) { angle++; paint(); } }, 600); };
   sheet.onerror = () => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Image indisponible.' }));
-  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=18`;
+  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=19`;
   canvas.onpointerdown = e => { last = e.clientX; moved = 0; touched = true; canvas.setPointerCapture(e.pointerId); };
   // un cran tous les 30 points de glissement
   canvas.onpointermove = e => {

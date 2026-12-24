@@ -177,6 +177,9 @@ nav button{font-size:13px;padding-left:2px;padding-right:2px}
 .binder.open .leaf:before{left:3px;top:20px;bottom:0;width:22px;background:repeating-linear-gradient(transparent 0 4px,#3b2a1e 4px 6px,#f4f1ea 6px 9px,#a9adb5 9px 13px,#3b2a1e 13px 15px,transparent 15px 64px)}
 .binder.open .leaf:after{content:'';position:absolute;left:22px;top:0;bottom:0;width:3px;background:#e2d3b0}
 .title{border-bottom:3px dashed #c9a96a;padding-bottom:6px}
+.title{right:56px;white-space:nowrap;min-height:28px;line-height:28px}
+.leaf button.to-fiche{position:absolute;right:10px;top:10px;width:38px;height:38px;margin:0;padding:0;background:#2f6f8f;display:flex;align-items:center;justify-content:center}
+.to-fiche canvas{width:22px;height:22px}
 .leaf.out{animation:leaf-out .55s steps(12) forwards}
 .leaf.in{animation:leaf-out .55s steps(12) reverse}
 .cover{background:#b9854f repeating-linear-gradient(45deg,#0000 0 6px,#ffffff14 6px 9px);box-shadow:inset 30px 0 0 #8d5f35,inset 34px 0 0 #3b2a1e44;gap:20px}

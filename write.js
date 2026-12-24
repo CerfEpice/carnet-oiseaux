@@ -1,5 +1,5 @@
 // L'écriture au crayon : lettre par lettre, avec un grattement fabriqué sur place
-import { settings } from './store.js?v=18';
+import { settings } from './store.js?v=19';
 let ac, noise;
 function scratch() {
   if (!settings.pencil || !ac) return;

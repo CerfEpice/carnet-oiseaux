@@ -1,5 +1,5 @@
 // Tout ce qu'il faut garder sur le téléphone pour reconnaître un chant sans réseau
-import { TURNING } from './art.js?v=18';
+import { TURNING } from './art.js?v=19';
 const APP = 'carnet-app', EAR = 'oreille-v3';
 const MODEL = [0, 1, 2, 3].map(p => `model/part0${p}`);
 const slug = latin => latin.toLowerCase().replace(' ', '-');
