@@ -1,9 +1,11 @@
-import { drawBird, icon, turnBird, PORTRAITS, FICHES, LOOKS } from './art.js?v=12';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=12';
-import { handwrite, finishWriting } from './write.js?v=12';
-import { createAlbum } from './album.js?v=12';
+import { drawBird, icon, turnBird, perform, blink, PORTRAITS, FICHES, LOOKS } from './art.js?v=13';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=13';
+import { handwrite, finishWriting } from './write.js?v=13';
+import { createAlbum } from './album.js?v=13';
+import { SEASONS, MONTHS } from './seasons.js?v=13';
+import { register, isReady, prepare } from './offline.js?v=13';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=12';
+const TEST_SOUND = 'test.mp3?v=13';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
@@ -92,11 +94,20 @@ function fiche(bird, visits = found[bird[2]] || []) {
       button('>', 'brown', () => { k = (k + 1) % visits.length; renderVisit(); })));
     if (!mine.hidden) handwrite(mine.querySelectorAll('p'));
   }
-  const tabA = button('Portrait', 'blue'), tabB = button('Rencontres', 'plum dim');
-  const show = second => { about.hidden = second; mine.hidden = !second; tabA.classList.toggle('dim', second); tabB.classList.toggle('dim', !second); stopSound(); handwrite(second ? mine.querySelectorAll('p') : notes()); };
-  tabA.onclick = () => show(false); tabB.onclick = () => show(true);
+  const when = el('div', { className: 'page', hidden: true }), s = SEASONS[latin];
+  when.onclick = finishWriting;
+  if (s) {
+    const month = new Date().getMonth() + 1;
+    when.append(sprite(latin), el('div', { className: 'months' }, ...MONTHS.map((m, i) => el('span', { textContent: m.slice(0, m.startsWith('Jui') ? 4 : 3), className: `${s[0].includes(i + 1) ? 'on' : ''}${i + 1 === month ? ' now' : ''}` }))),
+      el('p', { textContent: s[1] }), el('p', { textContent: s[0].includes(month) ? 'En ce moment, tends l\'oreille\u00a0!' : 'En ce moment, il se fait discret.' }));
+  } else when.append(el('p', { textContent: 'Sa saison est encore à écrire.' }));
+  const tabs = [[button('Portrait', 'blue'), about], [button('Rencontres', 'plum dim'), mine], [button('Saisons', 'teal dim'), when]];
+  tabs.forEach(([tab, page]) => tab.onclick = () => {
+    tabs.forEach(([t, p]) => { p.hidden = p !== page; t.classList.toggle('dim', p !== page); });
+    stopSound(); handwrite(page.querySelectorAll('p'));
+  });
   const w = popup(el('b', { className: 'name', textContent: name }), el('i', { textContent: latin }),
-    el('div', { className: 'row' }, tabA, tabB), about, mine);
+    el('div', { className: 'row fiche-tabs' }, ...tabs.map(t => t[0])), about, mine, when);
   renderVisit();
   w.box.append(button('Fermer', 'brown', w.close));
   handwrite(notes());
@@ -260,8 +271,48 @@ $('#test').onclick = async () => {
   process(await fetch(TEST_SOUND));
 };
 
+// Sans réseau
+const DRAWN_BIRDS = Object.keys(PORTRAITS);
+register();
+function offlinePanel() {
+  const state = el('p', { textContent: 'Je vérifie...' }), go = button('Préparer (83\u00a0Mo)', 'teal');
+  const check = async () => {
+    const ready = await isReady(DRAWN_BIRDS);
+    state.textContent = ready ? 'Prêt\u00a0: tu peux écouter sans réseau.' : 'Pas encore prêt. Fais-le en Wi-Fi.';
+    go.textContent = ready ? 'Mettre à jour' : 'Préparer (83\u00a0Mo)';
+  };
+  go.onclick = async () => {
+    go.disabled = true;
+    try { await prepare(DRAWN_BIRDS, p => go.textContent = `${Math.round(p * 100)}\u00a0%`); await check(); }
+    catch { state.textContent = 'Ça a coupé. Réessaie avec du réseau.'; go.textContent = 'Réessayer'; }
+    go.disabled = false;
+  };
+  check();
+  return [el('p', { textContent: 'Sans réseau' }), state, go];
+}
+
 // LABO
-const PLAY = 'Écouter le chant d\'essai';
+$('#try-offline').onclick = () => {
+  const w = popup(el('b', { className: 'name', textContent: 'Hors connexion' }), ...offlinePanel(), el('small', { textContent: 'Essai\u00a0: mode avion, puis rouvre l\'appli.' }));
+  w.box.append(button('Fermer', 'brown', w.close));
+};
+$('#try-alive').onclick = () => {
+  let k = DRAWN_BIRDS.indexOf(HERO), still, timer;
+  const stage = el('div', { className: 'alive' }), name = el('b');
+  const stop = () => { still?.(); still = null; clearTimeout(timer); sound.textContent = 'Chanter'; };
+  const step = d => { stop(); k = (k + d + DRAWN_BIRDS.length) % DRAWN_BIRDS.length; stage.replaceChildren(sprite(DRAWN_BIRDS[k])); name.textContent = birds.find(b => b[2] === DRAWN_BIRDS[k])?.[1] || DRAWN_BIRDS[k]; };
+  const sound = button('Chanter', 'green', () => { if (still) return stop(); still = perform(stage.firstChild, DRAWN_BIRDS[k]); sound.textContent = 'Stop'; timer = setTimeout(stop, 5000); });
+  const w = popup(el('b', { className: 'name', textContent: 'Oiseau vivant' }), stage, name,
+    el('div', { className: 'row' }, button('<', 'brown', () => step(-1)), button('Cligner', 'blue', () => { stop(); blink(); }), button('>', 'brown', () => step(1))), sound);
+  w.box.append(button('Fermer', 'brown', () => { stop(); w.close(); }));
+  step(0);
+};
+$('#try-month').onclick = () => {
+  const w = popup(el('b', { className: 'name', textContent: 'Quel mois\u00a0?' }), el('div', { className: 'month-pick' },
+    ...MONTHS.map((m, i) => button(m, 'brown', () => { w.close(); document.querySelector('[data-tab=book]').click(); album.month(i); }))));
+  w.box.append(button('Fermer', 'blue', w.close));
+};
+const PLAY = 'Chant d\'essai';
 listen($('#play'), PLAY, async () => (await fetch(TEST_SOUND)).arrayBuffer());
 const robinEntry = () => birds.find(b => b[2] === HERO);
 $('#try-sing').onclick = () => { document.querySelector('[data-tab=listen]').click(); if (busy) return; sing(true); setTimeout(() => { if (!busy && recorder?.state !== 'recording') sing(false); }, 4000); };
@@ -300,6 +351,6 @@ $('#gear').onclick = () => {
   const w = popup(el('b', { className: 'name', textContent: 'Réglages' }),
     ...row('Affichage', [['Jour', false], ['Nuit', true]], 'night'),
     ...row('Volume des écoutes', [['Doux', 0.3], ['Moyen', 0.6], ['Fort', 1]], 'volume'),
-    ...row('Son du crayon', [['Oui', true], ['Non', false]], 'pencil'), test);
+    ...row('Son du crayon', [['Oui', true], ['Non', false]], 'pencil'), test, ...offlinePanel());
   w.box.append(button('Fermer', 'brown', w.close));
 };

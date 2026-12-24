@@ -1,5 +1,6 @@
 // Le classeur : couverture, anneaux, une page par oiseau, CD du chant, déco et timbres
-import { icon } from './art.js?v=12';
+import { icon, perform } from './art.js?v=13';
+import { DECOR, MONTHS } from './seasons.js?v=13';
 const KEY = 'carnet-deco';
 const COLORS = { r: '#a8442f', g: '#4f7a3a', b: '#2f6f8f', y: '#e0ac2b', p: '#d9819b', w: '#fff6e0', k: '#3b2a1e', n: '#8a5a32' };
 const STICKERS = {
@@ -26,6 +27,7 @@ const STICKERS = {
   nid: ['.........', '..ww.ww..', '.wwwwwww.', '.wwwwwww.', 'nnwwnwwnn', 'nynnynnyn', '.nnynnyn.', '..nnnnn..', '.........'],
   patte: ['..kk.kk..', '..kk.kk..', 'kk.....kk', 'kk.kkk.kk', '..kkkkk..', '.kkkkkkk.', '.kkkkkkk.', '..kk.kk..', '.........'],
   note: ['...kkkkk.', '...kkkkk.', '...k...k.', '...k...k.', '...k...k.', '.kkk.kkk.', 'kkkkkkkk.', '.kk..kk..', '.........'],
+  flocon: ['....b....', '.b..b..b.', '..b.b.b..', '...bbb...', 'bbbbwbbbb', '...bbb...', '..b.b.b..', '.b..b..b.', '....b....'],
   maison: ['....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', 'rrrrrrrrr', '.wwwwwww.', '.wbwwnww.', '.wwwwnww.', '.........'],
 };
 const NATURE = ['fleur', 'feuille', 'trefle', 'champi', 'gland', 'pomme', 'soleil', 'lune', 'etoile', 'nuage', 'goutte', 'coeur'];
@@ -81,7 +83,7 @@ function sample() {
 }
 
 export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, button, loadSound, playSound, stopSound }) {
-  let saved = read(), demo, demoDeco, page = 0, editing = false, picked, family = 'Nature';
+  let saved = read(), demo, demoDeco, month, still, page = 0, editing = false, picked, family = 'Nature';
   const list = () => demo || [...extra, ...birds].filter(b => found[b[2]]).map(b => [b, found[b[2]]]);
   const items = latin => (demo ? demoDeco : saved)[latin] ||= [];
   const save = () => { if (demo) return true; try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch { return false; } };
@@ -90,11 +92,15 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
   const tabs = el('div', { className: 'tabs' }, ...['#e0ac2b', '#2f6f8f', '#d9819b', '#4f7a3a', '#a8442f'].map(c => { const t = el('i'); t.style.background = c; return t; }));
   root.replaceChildren(el('div', { className: 'book' }, tabs, stage), bar);
 
+  const now = () => month ?? new Date().getMonth();
+  const corners = from => DECOR[now()].slice(1).slice(from).map((k, i) => { const s = sticker(k); s.classList.add('season', `s${from + i}`); return s; });
+
   function cover() {
-    const n = list().length;
-    return el('div', { className: 'leaf cover', onclick: () => turn(1) },
-      el('div', { className: 'label' }, el('b', { textContent: 'Mes oiseaux' }), el('small', { textContent: `${n} page${n > 1 ? 's' : ''}` })),
-      el('div', { className: 'emblem' }, sprite('Erithacus rubecula')), el('i', { className: 'strap' }), n && el('small', { className: 'hint', textContent: 'Touche pour ouvrir' }));
+    const n = list().length, leaf = el('div', { className: 'leaf cover', onclick: () => turn(1) },
+      el('div', { className: 'label' }, el('b', { textContent: 'Mes oiseaux' }), el('small', { textContent: `${n} page${n > 1 ? 's' : ''}` }), el('small', { textContent: MONTHS[now()] })),
+      el('div', { className: 'emblem' }, sprite('Erithacus rubecula')), el('i', { className: 'strap' }), n && el('small', { className: 'hint', textContent: 'Touche pour ouvrir' }), ...corners(0));
+    leaf.style.setProperty('--cover', DECOR[now()][0]);
+    return leaf;
   }
 
   function place(node, item, leaf) {
@@ -144,6 +150,7 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
   function birdPage([bird, visits]) {
     const [, name, latin] = bird, v = visits.at(-1);
     const leaf = el('div', { className: 'leaf' });
+    leaf.append(...corners(0).slice(0, 2));
     leaf.append(el('b', { className: 'title', textContent: name }),
       el('div', { className: 'portrait', onclick: () => { if (!editing) fiche(bird, visits); } }, sprite(latin), el('small', { textContent: 'Voir la fiche' })));
     const cd = el('button', { className: 'cd' }, disc(), el('small', { textContent: 'Écouter' })), label = cd.querySelector('small');
@@ -156,7 +163,8 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
         for (const x of [...visits].reverse()) if (data = await loadSound(x)) break;
         if (!data) { label.textContent = 'Pas de son'; return; }
         stopSound(); cd.classList.add('spin'); label.textContent = 'Stop'; tunes(leaf, cd);
-        await playSound(data, () => { cd.classList.remove('spin'); label.textContent = 'Écouter'; });
+        still = perform(leaf.querySelector('.portrait .bird'), latin);
+        await playSound(data, () => { still?.(); still = null; cd.classList.remove('spin'); label.textContent = 'Écouter'; });
       } catch { cd.classList.remove('spin'); label.textContent = 'Illisible'; }
     };
     leaf.append(cd, el('div', { className: 'when' }, el('p', { textContent: v.date }), el('p', { textContent: v.lieu || '' })));
@@ -281,7 +289,8 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
   render();
   return {
     render: () => render(),
-    leave() { if (editing) setEditing(false); if (demo) { demo = null; page = 0; } stopSound(); render(); },
+    month(m) { month = m; page = 0; render(); },
+    leave() { if (editing) setEditing(false); month = undefined; if (demo) { demo = null; page = 0; } stopSound(); render(); },
     example(pages, { decorate, stamp } = {}) {
       if (editing) setEditing(false);
       demo = pages; page = 1;

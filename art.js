@@ -46,14 +46,75 @@ const DRAWN = {};
 const load = (key, file) => new Promise(done => {
   const img = new Image();
   img.onload = () => { DRAWN[key] = img; done(); }; img.onerror = done;
-  img.src = `birds/${file}.png?v=12`;
+  img.src = `birds/${file}.png?v=13`;
 });
 const slug = latin => latin.toLowerCase().replace(' ', '-');
 await Promise.all([...Object.keys(PORTRAITS).map(l => load(l, slug(l))), load('open', 'erithacus-rubecula-open')]);
 
-export function drawBird(canvas, latin, { mystery = false, open = false } = {}) {
+// Oiseau vivant : œil et bec repérés sur chaque dessin (x et y de l'œil, début du bec, ligne du bec)
+const FACE = {
+  'Carduelis carduelis': [277, 80, 305, 96], 'Chloris chloris': [279, 86, 306, 98], 'Columba palumbus': [295, 57, 318, 78],
+  'Corvus corone': [285, 53, 303, 66], 'Cyanistes caeruleus': [277, 95, 318, 100], 'Dendrocopos major': [264, 45, 294, 47],
+  'Erithacus rubecula': [270, 106, 302, 112], 'Fringilla coelebs': [277, 92, 309, 104], 'Garrulus glandarius': [284, 74, 314, 92],
+  'Hirundo rustica': [300, 70, 328, 80], 'Nannus troglodytes': [266, 116, 298, 116], 'Parus major': [273, 87, 309, 96],
+  'Passer domesticus': [286, 74, 314, 90], 'Phylloscopus collybita': [283, 118, 315, 118], 'Pica pica': [295, 58, 314, 70],
+  'Picus viridis': [265, 42, 290, 50], 'Streptopelia decaocto': [299, 71, 320, 92], 'Sturnus vulgaris': [272, 75, 290, 80],
+  'Sylvia atricapilla': [283, 100, 310, 107], 'Turdus merula': [270, 96, 302, 103],
+};
+const made = {};
+function variant(latin, kind) {
+  const key = `${latin} ${kind}`, img = DRAWN[latin];
+  if (made[key]) return made[key];
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false;
+  g.drawImage(img, 0, 0);
+  const [ex, ey, bx, by] = FACE[latin];
+  if (kind === 'blink') {
+    // la paupière prend la couleur la plus présente autour de l'œil
+    const r = latin === 'Turdus merula' ? 11 : 18, seen = {};
+    for (let a = 0; a < 40; a++) {
+      const [R, G, B, A] = g.getImageData(Math.round(ex + (r + 6) * Math.cos(a / 40 * 2 * Math.PI)), Math.round(ey + (r + 6) * Math.sin(a / 40 * 2 * Math.PI)), 1, 1).data;
+      if (A) { const k = `${R >> 4},${G >> 4},${B >> 4}`; (seen[k] ||= [0, `rgb(${R},${G},${B})`])[0]++; }
+    }
+    g.fillStyle = Object.values(seen).sort((a, b) => b[0] - a[0])[0][1];
+    g.beginPath(); g.arc(ex, ey, r, 0, 2 * Math.PI); g.fill();
+    g.fillStyle = '#220802'; g.fillRect(ex - r + 4, ey, r * 2 - 8, 6);
+    if (latin === 'Corvus corone' || latin === 'Pica pica' || latin === 'Sylvia atricapilla') { g.fillStyle = '#8a7f8c'; g.fillRect(ex - r + 4, ey + 6, r * 2 - 8, 3); }
+  } else {
+    // la moitié basse du bec s'abaisse, de plus en plus vers la pointe, gorge sombre entre les deux
+    const w = img.width - bx, h = 30;
+    g.clearRect(bx, by, w, h);
+    for (let x = 0; x < w; x += 9) {
+      const drop = Math.min(14, 5 + Math.round(x / 5));
+      g.drawImage(img, bx + x, by, 9, h, bx + x, by + drop, 9, h);
+      if (x < 18) { g.fillStyle = '#7c2a20'; g.fillRect(bx + x, by, 9, drop); }
+      if (g.getImageData(bx + x + 4, by + drop + 4, 1, 1).data[3]) { g.fillStyle = '#220802'; g.fillRect(bx + x, by + drop, 9, 3); }
+    }
+  }
+  return made[key] = c;
+}
+
+// Il chante : il sautille et ouvre le bec ; renvoie de quoi l'arrêter
+export function perform(canvas, latin) {
+  let t = 0;
+  canvas.classList.add('hop');
+  const timer = setInterval(() => drawBird(canvas, latin, { open: ++t % 2 === 1 }), 280);
+  return () => { clearInterval(timer); canvas.classList.remove('hop'); drawBird(canvas, latin); };
+}
+// Au repos, tous les oiseaux dessinés clignent des yeux de temps en temps
+export function blink() {
+  for (const c of document.querySelectorAll('canvas.bird.art:not(.hop):not(.mystery)')) {
+    const latin = c.dataset.latin;
+    drawBird(c, latin, { blink: true });
+    setTimeout(() => { if (!c.classList.contains('hop')) drawBird(c, latin); }, 160);
+  }
+}
+setInterval(blink, 3200);
+
+export function drawBird(canvas, latin, { mystery = false, open = false, blink = false } = {}) {
   const p = PORTRAITS[latin] || PLAIN, c = canvas.getContext('2d');
-  const img = open && latin === 'Erithacus rubecula' ? DRAWN.open : DRAWN[latin];
+  const img = !DRAWN[latin] || !(open || blink) ? DRAWN[latin] : variant(latin, open ? 'open' : 'blink');
+  canvas.dataset.latin = latin; canvas.classList.toggle('mystery', mystery);
   canvas.classList.toggle('art', !!img);
   if (img) {
     canvas.width = img.width; canvas.height = img.height;
@@ -141,7 +202,7 @@ export function turnBird(latin) {
   }
   sheet.onload = () => { paint(); spin = setInterval(() => { if (!touched && canvas.isConnected) { angle++; paint(); } }, 600); };
   sheet.onerror = () => canvas.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Image indisponible.' }));
-  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=12`;
+  sheet.src = `birds/turn/${latin.toLowerCase().replace(' ', '-')}.png?v=13`;
   canvas.onpointerdown = e => { last = e.clientX; moved = 0; touched = true; canvas.setPointerCapture(e.pointerId); };
   // un cran tous les 30 points de glissement
   canvas.onpointermove = e => {

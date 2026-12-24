@@ -207,3 +207,24 @@ nav button{font-size:13px;padding-left:2px;padding-right:2px}
 .decorating .albumbar .choices button{height:36px}
 .decorating .albumbar .tool .sticker{width:29px;height:29px}
 .bird.art{image-rendering:auto}
+.teal{background:#2f7a72}
+#try-alive{background:#3d6b2f}#try-offline{background:#25506e}#try-month{background:#7a3f2a}
+.tools button,.tools #reset{height:54px}
+.tools #reset{margin-top:0}
+.fiche-tabs button{font-size:14px;padding:9px 2px}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.months span{border:3px solid transparent;background:#e6d8b6;color:#6d5846;padding:8px 0;font-size:15px}
+.months span.on{background:#4f7a3a;color:#fff}
+.months span.now{border-color:#a8442f;box-shadow:0 0 0 2px #a8442f}
+.window .alive .bird{width:240px;height:192px}
+.alive{display:flex;justify-content:center;min-height:200px;align-items:center}
+.month-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.window .month-pick button{font-size:14px;padding:10px 2px}
+.cover{background:var(--cover,#c9a06a)}
+.season{position:absolute;pointer-events:none}
+.cover .sticker.season{width:55px;height:55px}
+.cover .season.s0{top:14px;left:36px}.cover .season.s1{top:30px;right:18px}.cover .season.s2{bottom:16px;right:28px}
+.leaf:not(.cover) .season{width:33px;height:33px}
+.leaf:not(.cover) .season.s0{right:22px;top:66px}.leaf:not(.cover) .season.s1{right:62px;top:112px}
+.cover .sticker.season{width:44px;height:44px}
+.cover .season.s0{top:10px;left:34px}.cover .season.s1{top:10px;right:14px}
