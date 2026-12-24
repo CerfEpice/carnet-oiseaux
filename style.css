@@ -162,3 +162,47 @@ button:disabled{opacity:.4}
 .when{bottom:6px}
 .big-timbre img[hidden]{display:block!important}
 #try-stamp{background:#b0562f}#try-write{background:#55606b}#try-album{background:#2f7a72}#try-deco{background:#b04a86}#try-timbre{background:#6d6a24}
+/* Aucun texte ne touche le bord d'un bouton */
+button{line-height:1.2;padding-left:8px;padding-right:8px}
+.tools button,.tools #reset{font-size:14px;height:68px;padding:5px 9px}
+nav button{font-size:13px;padding-left:2px;padding-right:2px}
+.albumbar button{font-size:14px;padding:0 3px}
+.albumbar button.dim{opacity:.55}
+.albumbar button.teal{background:#2f7a72}
+.book{position:relative;padding-right:12px}
+.tabs{position:absolute;right:0;top:34px;display:flex;flex-direction:column;gap:14px}
+.tabs i{width:18px;height:40px;border:3px solid #3b2a1e}
+.binder{height:362px;filter:drop-shadow(3px 0 0 #e8dcc0) drop-shadow(2px 0 0 #3b2a1e)}
+.leaf:not(.cover){background:#fffaf0 radial-gradient(#d9c9a8 1.2px,transparent 1.6px) 6px 6px/18px 18px}
+.binder.open .leaf:before{left:3px;top:20px;bottom:0;width:22px;background:repeating-linear-gradient(transparent 0 4px,#3b2a1e 4px 6px,#f4f1ea 6px 9px,#a9adb5 9px 13px,#3b2a1e 13px 15px,transparent 15px 64px)}
+.binder.open .leaf:after{content:'';position:absolute;left:22px;top:0;bottom:0;width:3px;background:#e2d3b0}
+.title{border-bottom:3px dashed #c9a96a;padding-bottom:6px}
+.leaf.out{animation:leaf-out .55s steps(12) forwards}
+.leaf.in{animation:leaf-out .55s steps(12) reverse}
+.cover{background:#b9854f repeating-linear-gradient(45deg,#0000 0 6px,#ffffff14 6px 9px);box-shadow:inset 30px 0 0 #8d5f35,inset 34px 0 0 #3b2a1e44;gap:20px}
+.cover:before{content:'';position:absolute;inset:10px 10px 10px 40px;border:3px dashed #f4dcae}
+.cover:after{content:'';position:absolute;inset:0;background:
+ linear-gradient(225deg,#e0ac2b 0 18px,#3b2a1e 18px 22px,#0000 22px) top right/40px 40px no-repeat,
+ linear-gradient(315deg,#e0ac2b 0 18px,#3b2a1e 18px 22px,#0000 22px) bottom right/40px 40px no-repeat;pointer-events:none}
+.cover>*{z-index:1}
+.emblem{background:#fff6e0;border:4px solid #3b2a1e;outline:4px solid #e0ac2b;padding:8px 6px}
+.emblem .bird{width:100px;height:80px;display:block}
+.strap{position:absolute;right:0;top:56%;width:52px;height:30px;background:#8d5f35;border:4px solid #3b2a1e;border-right:0}
+.strap:after{content:'';position:absolute;left:8px;top:5px;width:12px;height:12px;background:#e0ac2b;border:3px solid #3b2a1e}
+.tune{position:absolute;width:22px;height:22px;z-index:4;pointer-events:none;animation:tune 1.4s steps(10) forwards}
+@keyframes tune{to{transform:translate(var(--dx),-90px);opacity:0}}
+.choices{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.albumbar .choices button{height:40px;flex:none;padding:0}
+.tape.stripes{background-image:repeating-linear-gradient(45deg,var(--c) 0 6px,#0000 6px 12px);background-size:auto}
+.tape.dots{background-color:var(--c);background-image:radial-gradient(#fff 3px,#0000 3.5px);background-size:12px 12px}
+.big-timbre canvas{display:block;width:152px;height:190px;image-rendering:pixelated;touch-action:none;cursor:grab}
+.zoom{display:flex;align-items:center;gap:12px}
+.zoom[hidden],.window p[hidden]{display:none}
+.zoom input{flex:1;accent-color:#2f6f8f;height:28px}
+.albumbar button{font-size:13px}
+.decorating main{padding-top:6px}
+.decorating .albumbar{margin-top:6px;gap:4px}
+.decorating .albumbar button{height:37px}
+.decorating .albumbar .choices{gap:4px}
+.decorating .albumbar .choices button{height:36px}
+.decorating .albumbar .tool .sticker{width:29px;height:29px}

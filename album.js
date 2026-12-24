@@ -1,4 +1,5 @@
 // Le classeur : couverture, anneaux, une page par oiseau, CD du chant, déco et timbres
+import { icon } from './art.js?v=8';
 const KEY = 'carnet-deco';
 const COLORS = { r: '#a8442f', g: '#4f7a3a', b: '#2f6f8f', y: '#e0ac2b', p: '#d9819b', w: '#fff6e0', k: '#3b2a1e', n: '#8a5a32' };
 const STICKERS = {
@@ -8,8 +9,35 @@ const STICKERS = {
   coeur: ['.rr...rr.', 'rrrr.rrrr', 'rwrrrrrrr', 'rrrrrrrrr', 'rrrrrrrrr', '.rrrrrrr.', '..rrrrr..', '...rrr...', '....r....'],
   champi: ['...rrr...', '..rwrrr..', '.rrrrrwr.', 'rwrrrrrrr', 'rrrrwrrrr', '...www...', '...www...', '..wwwww..', '.........'],
   etoile: ['....y....', '...yyy...', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.', 'y.......y'],
+  trefle: ['..gg.gg..', '.gggggg..', '..ggkgg..', '.ggkkkgg.', 'gggkgkggg', '.gg.k.gg.', '....k....', '....kk...', '.........'],
+  gland: ['....k....', '..nnnnn..', '.nknknkn.', '.nnnnnnn.', '..yyyyy..', '..yyyyy..', '..yyyyy..', '...yyy...', '....y....'],
+  nuage: ['.........', '...ww....', '..wwww.w.', '.wwwwwwww', 'wwwwwwwww', 'wbwwwwwbw', '.bbbbbbb.', '.........', '.........'],
+  goutte: ['....b....', '....b....', '...bbb...', '..bbbbb..', '.bwbbbbb.', '.bwbbbbb.', '.bbbbbbb.', '..bbbbb..', '.........'],
+  lune: ['...yyy...', '..yyy....', '.yyy.....', '.yy......', '.yy......', '.yyy.....', '..yyy..y.', '...yyyy..', '.........'],
+  pomme: ['....n.gg.', '....ngg..', '.rrrnrrr.', 'rwrrrrrrr', 'rwrrrrrrr', 'rrrrrrrrr', '.rrrrrrr.', '..rr.rr..', '.........'],
+  papillon: ['bb.....bb', 'bbb.k.bbb', 'bwbbkbbwb', 'bbbbkbbbb', '.bbbkbbb.', '.ppbkbpp.', 'pppp.pppp', 'pp.....pp', '.........'],
+  coccinelle: ['...k.k...', '....k....', '..kkkkk..', '.rrrkrrr.', 'rkrrkrrkr', 'rrrrkrrrr', 'rrkrkrkrr', '.rrrkrrr.', '..rr.rr..'],
+  abeille: ['..ww.ww..', '.wwwwwww.', '..wwkww..', '.ykykyk..', 'yykykykyk', 'yykykykkk', '.ykykyk..', '.........', '.........'],
+  escargot: ['.........', '..nnn....', '.nyyyn...', 'nynnnyn.k', 'nynyynnyk', 'nynnnynyy', '.nyyynyyy', 'yyyyyyyy.', '.........'],
+  grenouille: ['.gg...gg.', 'gwkg.gwkg', 'ggggggggg', 'ggggggggg', 'gpgkkkgpg', 'ggggggggg', '.ggwwwgg.', 'gg.....gg', '.........'],
+  chat: ['k.......k', 'kk.....kk', 'kkkkkkkkk', 'kkkkkkkkk', 'kykkkkkyk', 'kkkkpkkkk', 'kwkwkwkwk', '.kkkkkkk.', '.........'],
+  poisson: ['.........', '...yyy...', 'y.yyyyy..', 'yyyyyyky.', 'yyywyyyyy', 'yyyyyyyy.', 'y.yyyyy..', '...yyy...', '.........'],
+  plume: ['......bbb', '....bbbkb', '...bbbkbb', '..bbbkbb.', '..bbkbbb.', '.bbkbbb..', '.bkbb....', '.k.......', 'k........'],
+  nid: ['.........', '..ww.ww..', '.wwwwwww.', '.wwwwwww.', 'nnwwnwwnn', 'nynnynnyn', '.nnynnyn.', '..nnnnn..', '.........'],
+  patte: ['..kk.kk..', '..kk.kk..', 'kk.....kk', 'kk.kkk.kk', '..kkkkk..', '.kkkkkkk.', '.kkkkkkk.', '..kk.kk..', '.........'],
+  note: ['...kkkkk.', '...kkkkk.', '...k...k.', '...k...k.', '...k...k.', '.kkk.kkk.', 'kkkkkkkk.', '.kk..kk..', '.........'],
+  maison: ['....r....', '...rrr...', '..rrrrr..', '.rrrrrrr.', 'rrrrrrrrr', '.wwwwwww.', '.wbwwnww.', '.wwwwnww.', '.........'],
 };
-const TAPES = ['#2f6f8f', '#a8442f', '#4f7a3a'];
+const NATURE = ['fleur', 'feuille', 'trefle', 'champi', 'gland', 'pomme', 'soleil', 'lune', 'etoile', 'nuage', 'goutte', 'coeur'];
+const BETES = ['papillon', 'coccinelle', 'abeille', 'escargot', 'grenouille', 'chat', 'poisson', 'plume', 'nid', 'patte', 'note', 'maison'];
+// couleur et motif : carreaux, rayures, pois
+const TAPES = ['#2f6f8f', '#a8442f', '#4f7a3a', '#e0ac2b', '#d9819b', '#6b4a8a'].flatMap((c, i) => [[c, 'check'], [c, i % 2 ? 'dots' : 'stripes']]);
+function tape(k) {
+  // les trois premiers numéros gardent leurs anciens rubans à carreaux
+  const [color, motif] = k < 3 ? TAPES[k * 2] : TAPES[k - 3];
+  const t = el('div', { className: `tape ${motif}` }); t.style.setProperty('--c', color); return t;
+}
+const TAPE_KEYS = TAPES.map((_, i) => i + 3);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
@@ -34,11 +62,11 @@ function disc() {
   }
   return c;
 }
-// Une image réduite à 40 × 50 gros pixels, en couleurs limitées
-export function pixelate(img) {
-  const c = el('canvas', { width: 40, height: 50 }), g = c.getContext('2d');
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.max(40 / w, 50 / h);
-  g.drawImage(img, (40 - w * s) / 2, (50 - h * s) / 2, w * s, h * s);
+// Une image réduite à 40 × 50 gros pixels ; zoom et position (-1 à 1) choisissent le cadrage
+export function pixelate(img, zoom = 1, ox = 0, oy = 0, c = el('canvas', { width: 40, height: 50 })) {
+  const g = c.getContext('2d');
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.max(40 / w, 50 / h) * zoom;
+  g.drawImage(img, -(w * s - 40) * (ox + 1) / 2, -(h * s - 50) * (oy + 1) / 2, w * s, h * s);
   const d = g.getImageData(0, 0, 40, 50);
   for (let i = 0; i < d.data.length; i++) if (i % 4 < 3) d.data[i] = Math.round(d.data[i] / 36) * 36;
   g.putImageData(d, 0, 0);
@@ -53,19 +81,20 @@ function sample() {
 }
 
 export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, button, loadSound, playSound, stopSound }) {
-  let saved = read(), demo, demoDeco, page = 0, editing = false, picked;
+  let saved = read(), demo, demoDeco, page = 0, editing = false, picked, family = 'Nature';
   const list = () => demo || [...extra, ...birds].filter(b => found[b[2]]).map(b => [b, found[b[2]]]);
   const items = latin => (demo ? demoDeco : saved)[latin] ||= [];
   const save = () => { if (demo) return true; try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch { return false; } };
 
   const stage = el('div', { className: 'binder' }), bar = el('div', { className: 'albumbar' });
-  root.replaceChildren(stage, bar);
+  const tabs = el('div', { className: 'tabs' }, ...['#e0ac2b', '#2f6f8f', '#d9819b', '#4f7a3a', '#a8442f'].map(c => { const t = el('i'); t.style.background = c; return t; }));
+  root.replaceChildren(el('div', { className: 'book' }, tabs, stage), bar);
 
   function cover() {
     const n = list().length;
     return el('div', { className: 'leaf cover', onclick: () => turn(1) },
       el('div', { className: 'label' }, el('b', { textContent: 'Mes oiseaux' }), el('small', { textContent: `${n} page${n > 1 ? 's' : ''}` })),
-      sticker('feuille'), n && el('small', { className: 'hint', textContent: 'Touche pour ouvrir' }));
+      el('div', { className: 'emblem' }, sprite('Erithacus rubecula')), el('i', { className: 'strap' }), n && el('small', { className: 'hint', textContent: 'Touche pour ouvrir' }));
   }
 
   function place(node, item, leaf) {
@@ -93,9 +122,23 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
   }
   function decoNode(item) {
     if (item.type === 'sticker') return sticker(item.k);
-    if (item.type === 'tape') { const t = el('div', { className: 'tape' }); t.style.setProperty('--c', TAPES[item.k]); return t; }
+    if (item.type === 'tape') return tape(item.k);
     if (item.type === 'word') return el('div', { className: 'word-note', textContent: item.text });
     return el('div', { className: 'timbre' }, el('img', { src: item.src, alt: '', draggable: false }));
+  }
+
+  function tunes(leaf, cd) {
+    let i = 0;
+    const colors = ['#a8442f', '#2f6f8f', '#4f7a3a', '#8a2f5a'];
+    const fly = () => {
+      if (!cd.isConnected || !cd.classList.contains('spin')) return clearInterval(timer);
+      const n = icon('note', colors[i % 4]); n.classList.add('tune');
+      n.style.left = `${cd.offsetLeft + 20 + (i * 37) % 60}px`; n.style.top = `${cd.offsetTop + 10}px`;
+      n.style.setProperty('--dx', `${i % 2 ? 26 : -30}px`); i++;
+      leaf.append(n); setTimeout(() => n.remove(), 1400);
+    };
+    const timer = setInterval(fly, 320);
+    fly();
   }
 
   function birdPage([bird, visits]) {
@@ -112,7 +155,7 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
         let data;
         for (const x of [...visits].reverse()) if (data = await loadSound(x)) break;
         if (!data) { label.textContent = 'Pas de son'; return; }
-        stopSound(); cd.classList.add('spin'); label.textContent = 'Stop';
+        stopSound(); cd.classList.add('spin'); label.textContent = 'Stop'; tunes(leaf, cd);
         await playSound(data, () => { cd.classList.remove('spin'); label.textContent = 'Écouter'; });
       } catch { cd.classList.remove('spin'); label.textContent = 'Illisible'; }
     };
@@ -155,20 +198,37 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
     pick(all.at(-1), node);
   }
 
+  // Machine à timbres : on glisse la photo pour la cadrer, le curseur zoome
   function machine(example) {
-    let src = example ? pixelate(sample()) : null;
-    const img = el('img', { alt: '' }), input = el('input', { type: 'file', accept: 'image/*', hidden: true });
-    const glue = button('Coller sur la page', 'green', () => { if (!src) return; w.close(); add({ type: 'timbre', src, r: -4 }); });
-    const show = () => { if (src) img.src = src; img.hidden = !src; glue.disabled = !src; };
+    let photo = example ? sample() : null, ox = 0, oy = 0, last;
+    const view = el('canvas', { width: 40, height: 50 }), input = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    const zoom = el('input', { type: 'range', min: 1, max: 4, step: .05, value: 1, ariaLabel: 'Zoom' });
+    const help = el('p', { textContent: 'Glisse la photo pour la cadrer.' });
+    const zoomRow = el('label', { className: 'zoom' }, el('span', { textContent: 'Zoom' }), zoom);
+    const draw = () => photo && pixelate(photo, +zoom.value, ox, oy, view);
+    const glue = button('Coller sur la page', 'green', () => { if (!photo) return; const src = draw(); w.close(); add({ type: 'timbre', src, r: -4 }); });
+    const show = () => { draw(); glue.disabled = !photo; help.hidden = zoomRow.hidden = !photo; };
+    zoom.oninput = draw;
+    view.onpointerdown = e => { last = [e.clientX, e.clientY]; view.setPointerCapture(e.pointerId); };
+    view.onpointerup = view.onpointercancel = () => last = null;
+    view.onpointermove = e => {
+      if (!last || !photo) return;
+      // le doigt entraîne l'image : on convertit le déplacement selon ce qui dépasse du cadre
+      const k = view.clientWidth / 40, pw = photo.naturalWidth || photo.width, ph = photo.naturalHeight || photo.height;
+      const sc = Math.max(40 / pw, 50 / ph) * +zoom.value, ex = (pw * sc - 40) * k, ey = (ph * sc - 50) * k;
+      if (ex > 1) ox = Math.max(-1, Math.min(1, ox - 2 * (e.clientX - last[0]) / ex));
+      if (ey > 1) oy = Math.max(-1, Math.min(1, oy - 2 * (e.clientY - last[1]) / ey));
+      last = [e.clientX, e.clientY]; draw();
+    };
     input.onchange = () => {
       const file = input.files[0];
       if (!file) return;
-      const photo = new Image(), url = URL.createObjectURL(file);
-      photo.onload = () => { src = pixelate(photo); URL.revokeObjectURL(url); show(); };
-      photo.src = url;
+      const next = new Image(), url = URL.createObjectURL(file);
+      next.onload = () => { photo = next; ox = oy = 0; zoom.value = 1; show(); URL.revokeObjectURL(url); };
+      next.src = url;
     };
     const w = popup(el('b', { className: 'name', textContent: 'Machine à timbres' }),
-      el('div', { className: 'machine' }, el('div', { className: 'timbre big-timbre' }, img)), input,
+      el('div', { className: 'machine' }, el('div', { className: 'timbre big-timbre' }, view)), help, zoomRow, input,
       button('Choisir une photo', 'blue', () => input.click()), glue, button('Fermer', 'brown', () => w.close()));
     show();
   }
@@ -191,12 +251,15 @@ export function createAlbum({ root, found, birds, extra, sprite, fiche, popup, b
     const n = list().length;
     if (editing) {
       const tool = (child, onclick, label) => el('button', { className: 'tool', onclick, ariaLabel: label }, child);
+      const tab = name => button(name, family === name ? 'brown' : 'brown dim', () => { family = name; controls(); });
+      const choices = family === 'Rubans'
+        ? TAPE_KEYS.map(k => tool(tape(k), () => add({ type: 'tape', k, r: -8 }), `Ruban ${k - 2}`))
+        : (family === 'Nature' ? NATURE : BETES).map(k => tool(sticker(k), () => add({ type: 'sticker', k }), k));
       bar.replaceChildren(
-        el('div', { className: 'row' }, ...Object.keys(STICKERS).map(k => tool(sticker(k), () => add({ type: 'sticker', k }), k))),
-        el('div', { className: 'row' }, ...TAPES.map((c, k) => { const t = el('div', { className: 'tape' }); t.style.setProperty('--c', c); return tool(t, () => add({ type: 'tape', k, r: -8 }), 'Ruban'); }),
-          button('Mot', 'plum', word), button('Timbre', 'blue', () => machine())),
+        el('div', { className: 'row' }, tab('Nature'), tab('Bêtes'), tab('Rubans'), button('Mot', 'plum', word), button('Timbre', 'blue', () => machine())),
+        el('div', { className: 'choices' }, ...choices),
         el('div', { className: 'row' },
-          button('Tourner', 'brown', () => { if (!picked) return; picked.r = ((picked.r || 0) + 15) % 360; const node = stage.querySelector('.picked'); node.style.transform = `translate(-50%,-50%) rotate(${picked.r}deg)`; save(); }),
+          button('Tourner', 'teal', () => { if (!picked) return; picked.r = ((picked.r || 0) + 15) % 360; const node = stage.querySelector('.picked'); node.style.transform = `translate(-50%,-50%) rotate(${picked.r}deg)`; save(); }),
           button('Retirer', 'red', () => { if (!picked) return; const all = items(list()[page - 1][0][2]); all.splice(all.indexOf(picked), 1); picked = null; save(); render(); }),
           button('Terminé', 'green', () => setEditing(false))));
       return;
