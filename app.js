@@ -1,11 +1,11 @@
-import { drawBird, icon, turnBird, perform, blink, PORTRAITS, FICHES, LOOKS } from './art.js?v=13';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=13';
-import { handwrite, finishWriting } from './write.js?v=13';
-import { createAlbum } from './album.js?v=13';
-import { SEASONS, MONTHS } from './seasons.js?v=13';
-import { register, isReady, prepare } from './offline.js?v=13';
+import { drawBird, icon, turnBird, perform, blink, PORTRAITS, FICHES, LOOKS } from './art.js?v=14';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=14';
+import { handwrite, finishWriting } from './write.js?v=14';
+import { createAlbum } from './album.js?v=14';
+import { SEASONS, MONTHS } from './seasons.js?v=14';
+import { register, isReady, prepare } from './offline.js?v=14';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=13';
+const TEST_SOUND = 'test.mp3?v=14';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
@@ -41,6 +41,8 @@ function sing(on) {
 // Fenêtres en pixels
 function popup(...kids) {
   const close = () => { finishWriting(); stopSound(); veil.querySelectorAll('.volume').forEach(c => c.stop()); veil.remove(); };
+  // le titre et « Retour » restent en haut pendant qu'on fait défiler
+  if (kids[0]?.className === 'name') kids[0] = el('div', { className: 'winhead' }, button('Retour', 'back brown', () => close()), kids[0]);
   const box = el('div', { className: 'window' }, ...kids);
   const veil = el('div', { className: 'veil' }, box);
   document.body.append(veil);

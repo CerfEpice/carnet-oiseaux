@@ -228,3 +228,9 @@ nav button{font-size:13px;padding-left:2px;padding-right:2px}
 .leaf:not(.cover) .season.s0{right:22px;top:66px}.leaf:not(.cover) .season.s1{right:62px;top:112px}
 .cover .sticker.season{width:44px;height:44px}
 .cover .season.s0{top:10px;left:34px}.cover .season.s1{top:10px;right:14px}
+.winhead{position:sticky;top:-12px;z-index:4;display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:8px;
+ margin:-12px -12px 0;padding:10px 12px;background:var(--card);border-bottom:4px solid #3b2a1e}
+.window .winhead .name{font-size:21px;line-height:1.15}
+.window .winhead .back{font-size:14px;padding:9px 6px}
+.party .winhead{display:block}.party .back{display:none}
+.window button.cell{font-size:14px;padding:8px 2px;overflow-wrap:normal}
