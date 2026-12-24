@@ -1,8 +1,9 @@
-import { drawBird, icon, robin3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=6';
-import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=6';
-import { handwrite, finishWriting } from './write.js?v=6';
+import { drawBird, icon, robin3d, PORTRAITS, FICHES, LOOKS } from './art.js?v=7';
+import { found, saveFound, settings, saveSettings, keepSound, getSound, clearSounds, playSound, stopSound, map } from './store.js?v=7';
+import { handwrite, finishWriting } from './write.js?v=7';
+import { createAlbum } from './album.js?v=7';
 const $ = s => document.querySelector(s);
-const TEST_SOUND = 'test.mp3?v=6';
+const TEST_SOUND = 'test.mp3?v=7';
 const SR = 32000, MAX_SECONDS = 30;
 const birds = await (await fetch('birds.json')).json();   // [index, nom, latin, poids, score géo]
 
@@ -148,13 +149,11 @@ function award([ic, name, text], then) {
   w.box.append(button('Super', 'green', () => { w.close(); then?.(); }));
 }
 
+const album = createAlbum({ root: $('#book'), found, birds, extra: [TEST], sprite, fiche, popup, button, playSound, stopSound,
+  loadSound: async v => v.demo ? (await fetch(TEST_SOUND)).arrayBuffer() : getSound(v.id) });
 function renderBook() {
-  const have = birds.filter(b => found[b[2]]), rest = birds.filter(b => !found[b[2]]);
-  const extra = found[TEST[2]] ? [TEST] : [];
-  $('#count').textContent = `${have.length} / ${birds.length} oiseaux`;
-  $('#grid').replaceChildren(...[...extra, ...have, ...rest].map(b => found[b[2]]
-    ? el('button', { className: 'cell', onclick: () => fiche(b) }, sprite(b[2]), el('b', { textContent: b[1] }), el('small', { textContent: found[b[2]].at(-1).date }))
-    : el('div', { className: 'cell' }, sprite(b[2], true), el('b', { textContent: '???' }))));
+  $('#count').textContent = `${Object.keys(found).filter(l => l !== TEST[2]).length} / ${birds.length} oiseaux`;
+  album.render();
 }
 renderBook();
 renderGoals();
@@ -162,12 +161,13 @@ renderGoals();
 document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === btn));
   stopSound();
+  if (btn.dataset.tab !== 'book') album.leave();
   document.querySelectorAll('section').forEach(s => s.hidden = s.id !== btn.dataset.tab);
   scrollTo(0, 0);
 });
 $('#reset').onclick = () => {
   const w = popup(el('p', { textContent: 'Effacer tous les oiseaux du carnet\u00a0?' }));
-  w.box.append(button('Effacer', 'plum', () => { for (const k in found) delete found[k]; saveFound(); clearSounds(); renderBook(); renderGoals(); w.close(); }), button('Garder', 'green', () => w.close()));
+  w.box.append(button('Effacer', 'plum', () => { for (const k in found) delete found[k]; saveFound(); clearSounds(); album.reset(); renderBook(); renderGoals(); w.close(); }), button('Garder', 'green', () => w.close()));
 };
 
 // Moteur d'écoute
@@ -269,6 +269,12 @@ $('#try-new').onclick = () => celebrate(robinEntry());
 $('#try-visit').onclick = () => { fiche(robinEntry(), [{ demo: true, date: '24/12/2026', lieu: 'Jardin du Luxembourg (exemple)', lat: 48.8462, lon: 2.3372 }]); document.querySelector('.veil .plum').click(); };
 $('#try-stamp').onclick = () => award(GOALS[0]);
 $('#try-write').onclick = () => fiche(birds.find(b => b[2] === 'Turdus merula'));
+const demoPages = () => [['Erithacus rubecula', 'Jardin du Luxembourg'], ['Turdus merula', 'Parc de Sceaux']]
+  .map(([latin, lieu]) => [birds.find(b => b[2] === latin), [{ demo: true, date: '24/12/2026', lieu: `${lieu} (exemple)` }]]);
+const showAlbum = options => { document.querySelector('[data-tab=book]').click(); album.example(demoPages(), options); };
+$('#try-album').onclick = () => showAlbum();
+$('#try-deco').onclick = () => showAlbum({ decorate: true });
+$('#try-timbre').onclick = () => showAlbum({ stamp: true });
 $('#try-3d').onclick = () => fiche(robinEntry());
 $('#try-all').onclick = () => {
   const list = Object.keys(PORTRAITS).map(l => birds.find(b => b[2] === l)).filter(Boolean);
